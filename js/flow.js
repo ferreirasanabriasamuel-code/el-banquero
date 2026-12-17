@@ -97,9 +97,7 @@ function showBuyModal(tile){
 
 /* ---------------- CONSTRUIR (zona completa) ---------------- */
 /* Panel de construcciones: casillas de las zonas completas del jugador
-   en turno. Al comprar la casilla queda sin mejoras (renta = su precio);
-   cada nivel cuesta la mitad del precio y la renta pasa a ×1,25, ×1,5
-   y ×2 del precio. */
+   en turno. El coste progresa: nivel 1 = base, nivel 2 = +15% y nivel 3 = +25%. */
 function showBuildModal(){
   busy = true; renderAction(Engine.snapshot());   /* bloquea el resto de botones */
   const st0 = Engine.snapshot();
@@ -143,8 +141,7 @@ function showBuildModal(){
     openModal(`
       <h3>Construir en tus zonas</h3>
       ${fullGroups.length ? `<div class="mtext">Al comprar, la casilla queda en <b>nivel 1</b>. Con la zona completa
-        podés mejorar: <b>nivel 2</b> renta ×2 y <b>nivel 3</b> renta ×4. Cada nivel cuesta
-        <b>la mitad del precio</b> de la casilla.</div>`
+        podés mejorar: <b>nivel 2</b> renta ×2 y <b>nivel 3</b> renta ×4. El coste aumenta progresivamente: <b>base, +15% y +25%</b>.</div>`
         : `<div class="mtext">Aún no tienes ninguna <b>zona completa</b>. Reúne todas las casillas
         del mismo color para poder mejorar (del nivel 1 al 2 y del 2 al 3).</div>`}
       ${rows}
@@ -509,6 +506,29 @@ if(!window.__subastaPlaceHook){
   window.__subastaPlaceHook = true;
   window.addEventListener('resize', subastaPlace);
   window.addEventListener('orientationchange', subastaPlace);
+}
+
+/* Oculta temporalmente el panel al mantener pulsado el fondo de subasta,
+   dejando ver el tablero; vuelve al soltar o cancelar el gesto. */
+let sbPeekActive = false;
+function sbPeekStart(e){
+  const wrap = document.getElementById('subasta-wrap');
+  if(!SB || !wrap || !wrap.contains(e.target) || e.target.closest('#sbp')) return;
+  sbPeekActive = true;
+  wrap.classList.add('sbp-peeking');
+}
+function sbPeekEnd(){
+  if(!sbPeekActive) return;
+  sbPeekActive = false;
+  const wrap = document.getElementById('subasta-wrap');
+  if(wrap) wrap.classList.remove('sbp-peeking');
+}
+if(!window.__subastaPeekHook){
+  window.__subastaPeekHook = true;
+  document.addEventListener('pointerdown', sbPeekStart, true);
+  document.addEventListener('pointerup', sbPeekEnd, true);
+  document.addEventListener('pointercancel', sbPeekEnd, true);
+  window.addEventListener('blur', sbPeekEnd);
 }
 
 /* ranura: ficha del jugador al costado + cuerpo según estado */
