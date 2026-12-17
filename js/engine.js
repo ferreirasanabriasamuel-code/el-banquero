@@ -60,11 +60,11 @@ const Engine = (() => {
     return TILES.every((t,i) => t.g !== g || t.owner === pi);
   }
 
-  /* Costes progresivos: nivel 1 = base; nivel 2 = +15%; nivel 3 = +25%.
+  /* Costes de mejora: nivel 1 = +15%; nivel 2 = +20%; nivel 3 = +35% sobre el coste base.
      completedLevels indica cuántos niveles ya están construidos. */
   function upgradeCost(i, completedLevels){
     const built = completedLevels === undefined ? Math.max(0, TILES[i].built || 0) : completedLevels;
-    const surcharge = [1, 1.15, 1.25][Math.min(built, 2)];
+    const surcharge = [1.15, 1.20, 1.35][Math.min(built, 2)];
     return TILES[i].price / 2 * surcharge;
   }
 
