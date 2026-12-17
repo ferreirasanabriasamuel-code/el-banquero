@@ -516,6 +516,11 @@ function sbPeekStart(e){
   if(!SB || !wrap || !wrap.contains(e.target) || e.target.closest('#sbp')) return;
   sbPeekActive = true;
   wrap.classList.add('sbp-peeking');
+  /* Si el gesto comenzó sobre una casilla del tablero, usa esa casilla
+     como selección de oferta/contraoferta antes de volver a mostrar el panel. */
+  const tile = document.elementFromPoint(e.clientX, e.clientY);
+  const tileEl = tile && tile.closest ? tile.closest('#board .tile[data-tile]') : null;
+  if(tileEl) sbSelectTile(+tileEl.dataset.tile);
 }
 function sbPeekEnd(){
   if(!sbPeekActive) return;
@@ -588,6 +593,28 @@ function sbHandNext(){
   }
   sb.open = false;
   sbCheckAutoClose();     /* si ya pasaron todos: la subasta se cierra sola */
+}
+
+/* Selecciona una propiedad tanto desde la lista como directamente
+   sobre el tablero cuando el panel está oculto temporalmente. */
+function sbSelectTile(t){
+  const sb = SB; if(!sb || sb.confirm) return;
+  const st = Engine.snapshot();
+  const me = myPi();
+  if(me === sb.pa){
+    if(sb.ta !== null && sb.ta !== undefined) return;
+    if(!st.players[sb.pa].props.includes(t)) return;
+    sb.ta = t; sb.open = false; sbBlink([t]);
+    if(sb.online) Online.subastaOfferTa(t);
+    else if(sb.hand) sbHandNext();
+  } else {
+    const p = st.players[me];
+    if(!p || !p.props.includes(t) || (sb.passed && sb.passed[me])) return;
+    sb.offers = sb.offers || {}; sb.offers[me] = t; sb.open = false;
+    if(sb.online) Online.subastaCounter(sb.id, t);
+    else if(sb.hand) sbHandNext();
+  }
+  drawSubasta();
 }
 
 /* dibuja el panel según el papel de esta pantalla */
@@ -705,15 +732,7 @@ function drawSubasta(){
       e.stopPropagation();
       Sfx.click();
       const t = +b.dataset.t;
-      if(iAmA){
-        sb.ta = t; sb.open = false; sbBlink([t]);
-        if(sb.online) Online.subastaOfferTa(t);   /* la oferta viaja a todos */
-        else if(sb.hand) sbHandNext();           /* presencial: pasa el teléfono */
-      }
-      else { sb.offers = sb.offers || {}; sb.offers[me] = t; sb.open = false;
-             if(sb.online) Online.subastaCounter(sb.id, t);
-             else if(sb.hand) sbHandNext(); }    /* presencial: siguiente mano */
-      drawSubasta();
+      sbSelectTile(t);
     };
   });
   document.querySelectorAll('#subasta-wrap .sbp-off[data-accept]').forEach(b => {
