@@ -832,8 +832,8 @@ function showRules(){
         Propiedad ajena: pagás renta, <b>doble</b> si el dueño tiene la zona completa. Cada zona lleva el
         color de un billete (Gs. 2.000 a Gs. 100.000).</div>
       <div class="rulecard"><span class="rt">Construcciones</span>Con <b>zona completa</b> construís antes
-        de tirar: cada nivel cuesta la mitad del precio — <b>casa</b> ×4, <b>2.º casa</b> ×6,
-        <b>edificio</b> ×10 la renta. Cuentan en tu patrimonio; si quiebrás, vuelven al banco.</div>
+        de tirar: el coste es base para nivel 1, <b>+15%</b> para nivel 2 y <b>+25%</b> para nivel 3 —
+        <b>casa</b> ×4, <b>2.ª casa</b> ×6, <b>edificio</b> ×10 la renta. Cuentan en tu patrimonio.</div>
       <div class="rulecard"><span class="rt">Tacumbú · la cárcel</span>
         <span class="rl">Caés con el dado: <b>elegís</b> — pagás la fianza de <b>${money(JAIL_FINE)}</b>
           y seguís tu turno tirando normalmente, o cumplís <b>3 rondas</b> preso sin tirar
