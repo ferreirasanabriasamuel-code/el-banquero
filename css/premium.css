@@ -30,9 +30,13 @@
 }
 .token .disc::before{
   inset:13%;
-  background:linear-gradient(145deg,rgba(255,255,255,.34),rgba(255,255,255,.06) 46%,rgba(0,0,0,.12));
+  /* Núcleo oscuro opaco: recupera el contraste negro sin perder el acabado esmaltado. */
+  background:linear-gradient(145deg,#343943 0%,#171A21 48%,#080A0F 100%);
   transform:translate(-5%,-7%);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.42);
+  box-shadow:
+    inset 0 .22cqw .3cqw rgba(255,255,255,.16),
+    inset 0 -.3cqw .48cqw rgba(0,0,0,.72),
+    0 0 0 .12cqw rgba(8,10,15,.9);
 }
 .token .disc::after{
   top:15%;left:23%;width:27%;height:17%;
