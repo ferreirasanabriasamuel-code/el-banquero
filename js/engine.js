@@ -48,15 +48,25 @@ const Engine = (() => {
     /* las construcciones cuentan a coste de adquisición; el efectivo
        congelado por el BCP cuenta como activo: te lo va a devolver */
     return p.cash + (p.frozen ? p.frozen.amount : 0)
-      + p.props.reduce((s,t) => s + TILES[t].price + Math.max(0, TILES[t].built || 0) * upgradeCost(t), 0);
+      + p.props.reduce((s,t) => {
+          const built = Math.max(0, TILES[t].built || 0);
+          let invested = 0;
+          for(let level = 0; level < built; level++) invested += upgradeCost(t, level);
+          return s + TILES[t].price + invested;
+        }, 0);
   }
 
   function fullSet(pi, g){
     return TILES.every((t,i) => t.g !== g || t.owner === pi);
   }
 
-  /* coste de un nivel de construcción: mitad del precio de la casilla */
-  function upgradeCost(i){ return TILES[i].price / 2; }
+  /* Costes progresivos: nivel 1 = base; nivel 2 = +15%; nivel 3 = +25%.
+     completedLevels indica cuántos niveles ya están construidos. */
+  function upgradeCost(i, completedLevels){
+    const built = completedLevels === undefined ? Math.max(0, TILES[i].built || 0) : completedLevels;
+    const surcharge = [1, 1.15, 1.25][Math.min(built, 2)];
+    return TILES[i].price / 2 * surcharge;
+  }
 
   function rentOf(i){
     const t = TILES[i];
