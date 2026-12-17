@@ -56,12 +56,6 @@
   outline:.34cqw solid rgba(233,195,77,.88);
   outline-offset:.22cqw;
   filter:brightness(1.075);
-  box-shadow:
-    inset 0 .16cqw .05cqw rgba(255,255,255,.7),
-    inset 0 -.6cqw 1.2cqw rgba(0,0,0,.34),
-    0 0 0 .3cqw rgba(233,195,77,.22),
-    0 0 1.9cqw .28cqw rgba(233,195,77,.44),
-    0 .8cqw 1.9cqw rgba(15,22,44,.38);
   z-index:3;
 }
 
