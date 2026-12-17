@@ -1,0 +1,72 @@
+/* GLASS LAYER · conserva íntegra la paleta original de El Banquero.
+   Efectos estáticos y ligeros: sin WebGL ni blur continuo en cada casilla. */
+:root{
+  --glass-edge:rgba(255,255,255,.58);
+  --glass-shadow:rgba(20,32,58,.20);
+}
+/* Cada casilla recibe un acabado de cristal pulido sin sustituir su color. */
+.tile{
+  border:1px solid rgba(255,255,255,.42);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.72),
+    inset 1px 0 0 rgba(255,255,255,.22),
+    inset 0 -1px 0 rgba(15,25,45,.18),
+    0 .65cqw 1.45cqw rgba(15,22,44,.30);
+  background-blend-mode:screen,normal;
+}
+.tile::before{
+  height:48%;
+  background:
+    linear-gradient(118deg,rgba(255,255,255,.34) 0%,rgba(255,255,255,.10) 34%,transparent 66%),
+    linear-gradient(180deg,rgba(255,255,255,.36),rgba(255,255,255,.08) 58%,transparent);
+}
+.tile::after{
+  left:8%;right:8%;top:1%;height:22%;
+  background:linear-gradient(105deg,rgba(255,255,255,.22),transparent 58%);
+  border-top:1px solid rgba(255,255,255,.24);
+}
+.tile.paper{
+  border:1px solid rgba(255,255,255,.82);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),
+    inset 0 -1px 0 rgba(140,110,50,.12),0 .55cqw 1.2cqw rgba(32,48,74,.16);
+}
+.tile.owned{border-color:rgba(255,255,255,.62);}
+.tile.zonefull{border-color:rgba(255,236,166,.9);}
+/* Centro del tablero: un cristal muy tenue sobre el papel grabado. */
+.center{
+  background:linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.025) 55%,rgba(32,48,74,.035));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.24),inset 0 0 0 1px rgba(255,255,255,.10);
+}
+/* HUD, controles y paneles: vidrio perlado manteniendo crema, navy y dorado. */
+.pcard,.tools,.chip,.actionbar .status,.brow,.rulecard,.lobrow,.alist .abtn{
+  background-color:rgba(255,252,242,.78);
+  border-color:rgba(255,255,255,.68);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.78),0 5px 14px rgba(32,48,74,.12);
+}
+.pcard{background:linear-gradient(145deg,rgba(255,255,255,.86),rgba(255,252,242,.72));}
+.modal,#sbp{
+  background:linear-gradient(145deg,rgba(255,252,242,.97),rgba(242,236,221,.94));
+  border-color:rgba(255,255,255,.78);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.88),0 24px 60px rgba(32,48,74,.32);
+}
+.config-card{
+  background:linear-gradient(145deg,rgba(245,238,220,.97),rgba(242,236,221,.94));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.78),inset 0 0 0 1px rgba(168,124,36,.75),0 20px 46px rgba(32,48,74,.28);
+}
+.bill,.cert{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.82),inset 0 0 0 1px rgba(168,124,36,.85),0 5px 16px rgba(32,48,74,.10);
+}
+.btn,.btn.alt,.btn.warn{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.34),0 5px 13px rgba(32,48,74,.13);
+}
+/* Desenfoque solo en paneles grandes y equipos capaces; las casillas no
+   usan backdrop-filter para cuidar la fluidez del tablero en Android. */
+@supports (backdrop-filter:blur(8px)){
+  .modal,#sbp{backdrop-filter:blur(8px);}
+}
+@media (max-width:720px){
+  .modal,#sbp{backdrop-filter:none;}
+}
+@media (prefers-reduced-motion:reduce){
+  .tile,.pcard,.modal{transition:none!important;}
+}
