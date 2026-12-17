@@ -319,6 +319,8 @@
    jugador asomando a la izquierda, PASAR arriba a la derecha y ✓ dorado */
 #subasta-wrap{position:fixed; inset:0; z-index:80; display:flex; align-items:center;
   justify-content:center; background:transparent; padding:16px;}
+/* El panel se oculta mientras se mantiene pulsado el fondo para ver el tablero. */
+#subasta-wrap.sbp-peeking{visibility:hidden; pointer-events:none;}
 #sbp{background:var(--panel); border-radius:18px; border:1px solid rgba(32,48,74,.22);
   box-shadow:0 18px 44px rgba(32,48,74,.35); width:100%; max-width:330px;
   padding:13px 12px 10px; animation:pop .22s ease; max-height:74vh; max-height:74dvh; overflow-y:auto;}
