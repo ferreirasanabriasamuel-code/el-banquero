@@ -97,7 +97,7 @@ function showBuyModal(tile){
 
 /* ---------------- CONSTRUIR (zona completa) ---------------- */
 /* Panel de construcciones: casillas de las zonas completas del jugador
-   en turno. El coste progresa: nivel 1 = base, nivel 2 = +15% y nivel 3 = +25%. */
+   en turno. El coste es +15%, +20% y +35% sobre la base para los niveles 1, 2 y 3. */
 function showBuildModal(){
   busy = true; renderAction(Engine.snapshot());   /* bloquea el resto de botones */
   const st0 = Engine.snapshot();
@@ -141,7 +141,7 @@ function showBuildModal(){
     openModal(`
       <h3>Construir en tus zonas</h3>
       ${fullGroups.length ? `<div class="mtext">Al comprar, la casilla queda en <b>nivel 1</b>. Con la zona completa
-        podés mejorar: <b>nivel 2</b> renta ×2 y <b>nivel 3</b> renta ×4. El coste aumenta progresivamente: <b>base, +15% y +25%</b>.</div>`
+        podés mejorar: <b>nivel 2</b> renta ×2 y <b>nivel 3</b> renta ×4. El coste de mejora es <b>+15%, +20% y +35%</b> sobre la base para los niveles 1, 2 y 3.</div>`
         : `<div class="mtext">Aún no tienes ninguna <b>zona completa</b>. Reúne todas las casillas
         del mismo color para poder mejorar (del nivel 1 al 2 y del 2 al 3).</div>`}
       ${rows}
@@ -851,7 +851,7 @@ function showRules(){
         Propiedad ajena: pagás renta, <b>doble</b> si el dueño tiene la zona completa. Cada zona lleva el
         color de un billete (Gs. 2.000 a Gs. 100.000).</div>
       <div class="rulecard"><span class="rt">Construcciones</span>Con <b>zona completa</b> construís antes
-        de tirar: el coste es base para nivel 1, <b>+15%</b> para nivel 2 y <b>+25%</b> para nivel 3 —
+        de tirar: el coste de mejora es <b>+15%</b> para nivel 1, <b>+20%</b> para nivel 2 y <b>+35%</b> para nivel 3 —
         <b>casa</b> ×4, <b>2.ª casa</b> ×6, <b>edificio</b> ×10 la renta. Cuentan en tu patrimonio.</div>
       <div class="rulecard"><span class="rt">Tacumbú · la cárcel</span>
         <span class="rl">Caés con el dado: <b>elegís</b> — pagás la fianza de <b>${money(JAIL_FINE)}</b>
