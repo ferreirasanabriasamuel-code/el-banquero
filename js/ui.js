@@ -781,6 +781,13 @@ function renderTokens(st){
       el.style.transform = 'translate(' + (c.x + o[0] * c.w) + 'px,' + (c.y + o[1] * c.w) + 'px) translate(-50%,-50%)';
     });
   });
+  /* Ilumina la casilla actual sin alterar la lógica ni la posición de las fichas. */
+  document.querySelectorAll('#board .tile.turn-lit').forEach(el => el.classList.remove('turn-lit'));
+  const current = st.players.find(p => p.alive && p.id === st.curPi && st.phase !== 'over');
+  if(current){
+    const currentTile = document.querySelector('#board .tile[data-tile="' + current.pos + '"]');
+    if(currentTile) currentTile.classList.add('turn-lit');
+  }
   st.players.forEach(p => {
     const el = document.getElementById('tok-' + p.id);
     if(!el) return;
