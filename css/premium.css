@@ -1,0 +1,103 @@
+/* PREMIUM FINISH · El Banquero
+   Profundidad, luz y movimiento sutil. Sin filtros pesados ni WebGL. */
+:root{
+  --premium-gold:rgba(233,195,77,.78);
+  --premium-ink:rgba(18,29,50,.34);
+}
+
+/* Fichas: acabado de resina esmaltada, con volumen y reflejo superior. */
+.token{isolation:isolate;}
+.token::before{
+  content:"";
+  position:absolute;
+  inset:-22%;
+  z-index:-1;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(255,230,145,.52) 0%,rgba(233,195,77,.18) 42%,transparent 72%);
+  opacity:0;
+  pointer-events:none;
+}
+.token .disc{
+  overflow:hidden;
+  border:.34cqw solid rgba(20,24,34,.9);
+  background:
+    radial-gradient(ellipse at 31% 18%,var(--cl,var(--c)) 0%,var(--c) 46%,var(--cd,var(--c)) 100%);
+  box-shadow:
+    inset 0 .32cqw .45cqw rgba(255,255,255,.58),
+    inset 0 -.42cqw .65cqw rgba(0,0,0,.32),
+    0 .42cqw .9cqw rgba(0,0,0,.38),
+    0 0 0 .12cqw rgba(255,255,255,.48);
+}
+.token .disc::before{
+  inset:13%;
+  background:linear-gradient(145deg,rgba(255,255,255,.34),rgba(255,255,255,.06) 46%,rgba(0,0,0,.12));
+  transform:translate(-5%,-7%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.42);
+}
+.token .disc::after{
+  top:15%;left:23%;width:27%;height:17%;
+  background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(255,255,255,.28));
+  transform:rotate(-28deg);
+  filter:blur(.08cqw);
+}
+.token.active::before{opacity:1;animation:tokenAura 2.4s ease-in-out infinite;}
+.token.active .disc{
+  box-shadow:
+    inset 0 .32cqw .45cqw rgba(255,255,255,.68),
+    inset 0 -.42cqw .65cqw rgba(0,0,0,.28),
+    0 .42cqw .9cqw rgba(0,0,0,.38),
+    0 0 0 .22cqw rgba(255,255,255,.72),
+    0 0 1.8cqw .48cqw rgba(233,195,77,.42);
+}
+@keyframes tokenAura{0%,100%{opacity:.48;}50%{opacity:1;}}
+
+/* Casilla donde está el jugador del turno: filo dorado y luz contenida. */
+.tile.turn-lit{
+  outline:.34cqw solid rgba(233,195,77,.88);
+  outline-offset:.22cqw;
+  filter:brightness(1.075);
+  box-shadow:
+    inset 0 .16cqw .05cqw rgba(255,255,255,.7),
+    inset 0 -.6cqw 1.2cqw rgba(0,0,0,.34),
+    0 0 0 .3cqw rgba(233,195,77,.22),
+    0 0 1.9cqw .28cqw rgba(233,195,77,.44),
+    0 .8cqw 1.9cqw rgba(15,22,44,.38);
+  z-index:3;
+}
+
+/* Paneles: una capa de luz superior y separación más refinada. */
+.pcard{
+  position:relative;
+  overflow:hidden;
+  transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;
+}
+.pcard::before{
+  content:"";
+  position:absolute;
+  inset:0 0 auto;
+  height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.95),transparent);
+  pointer-events:none;
+}
+.pcard.active{
+  border-color:rgba(233,195,77,.82);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.9),
+    0 0 0 1px rgba(233,195,77,.22),
+    0 7px 18px rgba(32,48,74,.16);
+}
+.chip{transition:transform .18s ease,box-shadow .18s ease;}
+.btn,.iconbtn,.seg button{transition:transform .16s ease,box-shadow .16s ease,filter .16s ease;}
+.btn:active,.iconbtn:active,.seg button:active{transform:translateY(1px) scale(.985);}
+
+/* El certificado y las cartas ganan un borde interior de pieza acuñada. */
+.bill,.cert,.modal{
+  position:relative;
+}
+.bill::selection,.cert::selection{background:rgba(233,195,77,.35);}
+
+/* Movimiento reducido: conserva los acabados, elimina pulsos y transiciones. */
+@media (prefers-reduced-motion:reduce){
+  .token.active::before{animation:none;opacity:.65;}
+  .pcard,.chip,.btn,.iconbtn,.seg button{transition:none!important;}
+}
