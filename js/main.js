@@ -108,6 +108,7 @@ function renderLobby(info){
 /* Partida online: el anfitrión arranca el motor; los invitados construyen
    el tablero y esperan el primer paquete de estado (motor en modo espejo). */
 function startGameOnline(rosterList, cfg, asHost){
+  historyReset();
   gameGen++; busy = false; stopIdleTimer();
   const players = rosterList.map((r, i) => ({...PALETTE[i], name:r.name}));
   if(asHost) Engine.newGame({players, target:cfg.target, roundLimit:cfg.roundLimit, dice:cfg.dice, idle:cfg.idle || 60});
@@ -159,6 +160,7 @@ Online.ui.onRejected = msg => {
    título y subtítulo centrados; la serie y el sello de moneda se
    quitaron a pedido — el banner queda limpio */
 function startGame(){
+  historyReset();
   gameGen++; busy = false; stopIdleTimer();   // invalida flujos y temporizadores de una partida anterior
   const players = [];
   const inputs = document.querySelectorAll('#name-list input');
@@ -246,6 +248,18 @@ function showFinal(){
   const heights = [96, 72, 56];
   const podRank = [rank.find(r => r.i === st.over.winner),
     ...rank.filter(r => r.i !== st.over.winner)].slice(0, 3);
+  $('#final-stats').innerHTML = [
+    ['Ronda final', st.round + (st.cfg.roundLimit ? ' / ' + st.cfg.roundLimit : '')],
+    ['Movimientos de dinero', GAME_METRICS.transactions],
+    ['Dinero recibido', money(GAME_METRICS.income)],
+    ['Dinero pagado', money(GAME_METRICS.expenses)],
+    ['Propiedades adquiridas', GAME_METRICS.purchases],
+    ['Mejoras construidas', GAME_METRICS.builds],
+    ['Intercambios cerrados', GAME_METRICS.trades],
+    ['Cartas reveladas', GAME_METRICS.cards],
+    ['Visitas a Tacumbú', GAME_METRICS.jail],
+    ['Bancarrotas', GAME_METRICS.bankruptcies],
+  ].map(([label,value]) => '<div class="final-stat"><span>'+label+'</span><b>'+value+'</b></div>').join('');
   $('#podium').innerHTML = podRank.map((r, k) => {
     const p = st.players[r.i];
     return `<div class="pod">
@@ -277,7 +291,7 @@ function showFinal(){
     conf.appendChild(c);
   }
   /* el jingle de victoria ya sonó al abrirse la ventana del ganador */
-  log('🏆 <b>' + win.name + '</b> gana la partida.');
+  log('🏆 ' + win.name + ' gana la partida.');
 }
 
 /* ---------------- EVENTOS DE INTERFAZ ---------------- */
