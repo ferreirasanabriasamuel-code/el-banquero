@@ -91,6 +91,13 @@ button:focus-visible, input:focus-visible{
   min-width:54px; padding-inline:9px; color:var(--ink); font-weight:700;
   background:rgba(255,255,255,.94); border-color:rgba(201,153,47,.55);
   box-shadow:0 1px 5px rgba(12,24,42,.12);}
+/* El objetivo queda fuera de la fila desplazable, igual que los dados:
+   nunca se recorta cuando la barra se estrecha. */
+.target-indicator{flex:none; display:inline-flex; align-items:center; gap:3px;
+  justify-content:center; padding-inline:9px; color:var(--ink);
+  background:rgba(255,255,255,.94); border-color:rgba(201,153,47,.55);
+  box-shadow:0 1px 5px rgba(12,24,42,.10);}
+.target-indicator b{white-space:nowrap;}
 /* destello del chip "Ronda" al iniciar una nueva (sustituye al toast) */
 .chip.bump{animation:chipBump .9s ease;}
 @keyframes chipBump{
@@ -140,7 +147,10 @@ button:focus-visible, input:focus-visible{
   /* en móvil las tarjetas se reparten en filas que envuelven */
   .cardsrow{flex-wrap:wrap; gap:6px;}
   .cardsrow .pcard{flex:1 1 150px; max-width:none;}
-  .topbar{padding:6px 8px 0; gap:8px; flex-wrap:nowrap;}
+  .topbar{padding:6px 8px 0; gap:8px; flex-wrap:wrap;}
+  .target-indicator{padding-inline:7px; font-size:9px;}
+  .target-indicator b{font-size:9px;}
+  .tools{margin-left:auto;}
   .brand-sm{font-size:14px; letter-spacing:.08em;}
   .tools{border-radius:10px;}
   .iconbtn{width:32px; height:30px;}
