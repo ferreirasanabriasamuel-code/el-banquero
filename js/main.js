@@ -120,6 +120,7 @@ function renderLobby(info){
 /* Partida online: el anfitrión arranca el motor; los invitados construyen
    el tablero y esperan el primer paquete de estado (motor en modo espejo). */
 function startGameOnline(rosterList, cfg, asHost){
+  if(window.Chat) Chat.setEnabled(true);
   historyReset();
   gameGen++; busy = false; stopIdleTimer();
   const players = rosterList.map((r, i) => ({...PALETTE[i], name:r.name}));
@@ -155,10 +156,12 @@ Online.ui.onRoster = roster => {
 };
 Online.ui.onStartGame = (roster, cfg, asHost) => startGameOnline(roster, cfg, asHost);
 Online.ui.onBackToLobby = info => {
+  if(window.Chat) Chat.setEnabled(false);
   busy = false; stopIdleTimer(); closeModal();
   Online.ui.showLobby(info);
 };
 Online.ui.onClosed = msg => {
+  if(window.Chat) Chat.setEnabled(false);
   busy = false; stopIdleTimer(); closeModal();
   showOnlineMenu();
   toast(msg, 'bad');
@@ -181,6 +184,7 @@ function playStartJingleAfterBoard(){
    título y subtítulo centrados; la serie y el sello de moneda se
    quitaron a pedido — el banner queda limpio */
 function startGame(){
+  if(window.Chat) Chat.setEnabled(false);
   historyReset();
   gameGen++; busy = false; stopIdleTimer();   // invalida flujos y temporizadores de una partida anterior
   const players = [];
@@ -317,6 +321,7 @@ function showFinal(){
 
 /* ---------------- EVENTOS DE INTERFAZ ---------------- */
 $('#btn-start').onclick = () => { Sfx.click(); startGame(); };
+if(window.Chat) Chat.init();
 $('#btn-history').onclick = () => { Sfx.click(); toggleHistory(); };
 $('#history-close').onclick = () => { Sfx.click(); toggleHistory(false); };
 
