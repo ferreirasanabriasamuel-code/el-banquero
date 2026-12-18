@@ -85,6 +85,12 @@ button:focus-visible, input:focus-visible{
   font-weight:600; white-space:nowrap; flex:none;
 }
 .chip b{color:var(--ink); font-weight:700;}
+/* El contador de dados queda fuera de la fila desplazable: siempre visible
+   y separado de los controles, incluso en pantallas angostas. */
+.dice-indicator{flex:none; display:inline-flex; align-items:center; justify-content:center;
+  min-width:54px; padding-inline:9px; color:var(--ink); font-weight:700;
+  background:rgba(255,255,255,.94); border-color:rgba(201,153,47,.55);
+  box-shadow:0 1px 5px rgba(12,24,42,.12);}
 /* destello del chip "Ronda" al iniciar una nueva (sustituye al toast) */
 .chip.bump{animation:chipBump .9s ease;}
 @keyframes chipBump{
@@ -140,6 +146,7 @@ button:focus-visible, input:focus-visible{
   .iconbtn{width:32px; height:30px;}
   .iconbtn .ic{width:15px; height:15px;}
   .chip{padding:2px 9px; font-size:10px;}
+  .dice-indicator{min-width:49px; padding-inline:7px; font-size:10px;}
   /* el Bote ya se lee en el centro del tablero: en angosto sobra */
   #chip-pot{display:none;}
 }
