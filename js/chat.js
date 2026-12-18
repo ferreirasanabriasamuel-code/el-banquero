@@ -23,6 +23,8 @@ window.Chat = (() => {
   }
   function addMessage(message){
     if(!list) return;
+    const empty = list.querySelector('.chat-empty');
+    if(empty) empty.remove();
     const row = document.createElement('div');
     row.className = 'chat-message' + (message.slot === (window.Online && Online.mySlot) ? ' mine' : '');
     const meta = document.createElement('div');
