@@ -2,7 +2,7 @@
 /* Chat de sala: interfaz independiente del motor de El Banquero. */
 window.Chat = (() => {
   let enabled = false, opened = false, unread = 0;
-  let list, panel, button, input;
+  let list, panel, button, input, bound = false;
   const escTime = value => {
     const d = new Date(value || Date.now());
     return d.toLocaleTimeString('es-PY', {hour:'2-digit', minute:'2-digit'});
@@ -55,20 +55,18 @@ window.Chat = (() => {
       const history = document.getElementById('btn-history');
       tools.insertBefore(button, history ? history.nextSibling : tools.firstChild);
     }
-    if(document.getElementById('chat-panel')){
-      panel = document.getElementById('chat-panel');
-      list = panel.querySelector('#chat-messages');
-      input = panel.querySelector('#chat-input');
-      return;
-    }
-    panel = document.createElement('aside');
-    panel.id = 'chat-panel'; panel.className = 'chat-panel hidden';
+    panel = document.getElementById('chat-panel');
+    if(!panel){
+      panel = document.createElement('aside');
+      panel.id = 'chat-panel'; panel.className = 'chat-panel hidden';
     panel.setAttribute('aria-label','Chat de la partida');
     panel.innerHTML = '<div class="chat-head"><div><b>CHAT DE LA PARTIDA</b><small>Mensajes para todos los jugadores</small></div><button type="button" class="chat-close" aria-label="Cerrar chat">×</button></div><div class="chat-messages" id="chat-messages" aria-live="polite"><div class="chat-empty">Todavía no hay mensajes. ¡Saludá a la mesa!</div></div><form class="chat-compose"><input id="chat-input" maxlength="240" autocomplete="off" placeholder="Escribí un mensaje…" aria-label="Escribí un mensaje"><button type="submit" aria-label="Enviar mensaje">➤</button></form>';
-    document.body.appendChild(panel);
+      document.body.appendChild(panel);
+    }
     list = panel.querySelector('#chat-messages');
     input = panel.querySelector('#chat-input');
-    button.addEventListener('click', () => setOpen(!opened));
+    if(!bound){
+    button.addEventListener('click', () => { if(enabled) setOpen(!opened); });
     panel.querySelector('.chat-close').addEventListener('click', () => setOpen(false));
     panel.querySelector('.chat-compose').addEventListener('submit', e => {
       e.preventDefault();
@@ -79,11 +77,16 @@ window.Chat = (() => {
     document.addEventListener('keydown', e => {
       if(e.key === 'Escape' && opened){ e.stopPropagation(); setOpen(false); }
     });
+    bound = true;
+    }
   }
   function setEnabled(value){
     if(!panel || !button) init();
     enabled = !!value;
-    button.classList.toggle('hidden', !enabled);
+    button.classList.remove('hidden');
+    button.disabled = !enabled;
+    button.classList.toggle('chat-unavailable', !enabled);
+    button.title = enabled ? 'Chat de la partida' : 'Disponible en partidas online';
     if(!enabled) setOpen(false);
     else{
       unread = 0; renderUnread();
