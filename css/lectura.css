@@ -1,0 +1,66 @@
+/* LECTURA · último pulido tipográfico
+   Jerarquía, aire y contraste para que la interfaz se lea con comodidad
+   en pantallas grandes y, especialmente, en teléfonos. */
+:root{
+  --type-body:13.5px;
+  --type-small:11.5px;
+}
+body{font-size:var(--type-body);line-height:1.48;text-rendering:optimizeLegibility;}
+button,input,textarea{font:inherit;}
+button{line-height:1.25;}
+/* Cabeceras: menos espaciado excesivo y más presencia de cada rótulo. */
+.bill-title{line-height:1.08;letter-spacing:.075em;}
+.bill-sub{font-size:clamp(9px,1.8vw,11.5px);line-height:1.5;letter-spacing:.16em;text-wrap:balance;}
+.cfg-intro{font-size:11.5px;line-height:1.55;letter-spacing:.025em;color:#53617A;}
+.cfg-title{font-size:12px;line-height:1.4;letter-spacing:.105em;color:#53617A;}
+/* Opciones y campos: cifras claras y textos sin apretarse. */
+.seg button{font-size:clamp(12.5px,1.9vw,14px);line-height:1.25;letter-spacing:.01em;padding-inline:7px;}
+.namerow input{font-size:14px;line-height:1.35;letter-spacing:.01em;}
+.btn{font-size:13.5px;line-height:1.3;letter-spacing:.025em;}
+.btn.big{font-size:clamp(14px,2.1vw,16px);letter-spacing:.035em;}
+/* Cabecera de partida y tarjetas de jugadores. */
+.brand-sm{font-size:clamp(14px,2.2vw,19px);letter-spacing:.09em;}
+.chip{font-size:11px;line-height:1.3;}
+.pcard .pname{font-size:clamp(12.5px,1.7vw,14.5px);letter-spacing:.025em;}
+.pcard .cash,.pcard .nw{font-size:clamp(12px,1.6vw,13.5px);}
+.pcard .jtag{font-size:9.5px;letter-spacing:.035em;}
+.actionbar .status{font-size:13px;line-height:1.5;letter-spacing:0;}
+.actionbar .btnrow .btn{font-size:13px;line-height:1.3;}
+/* Decisiones y reglas: mayor interlineado para leer sin esfuerzo. */
+.modal{font-size:14px;line-height:1.55;}
+.modal h3{font-size:clamp(19px,3vw,22px);line-height:1.25;}
+.mtext{font-size:14px;line-height:1.6;}
+.rulecard{font-size:12.5px;line-height:1.55;}
+.rulecard .rt{font-size:11.5px;line-height:1.45;letter-spacing:.075em;}
+.deedhead .g{font-size:10.5px;letter-spacing:.14em;line-height:1.5;}
+.deedhead .n{line-height:1.25;letter-spacing:.01em;}
+.sbp-own,.sbp-wait,.sbp-bonus,.sbp-ctitle{line-height:1.5;}
+/* Historial y cierre: cifras alineadas, etiquetas fáciles de distinguir. */
+.history-head b{font-size:11.5px;letter-spacing:.12em;}
+.history-head small{font-size:10.5px;line-height:1.4;}
+.history-entry{font-size:12px;line-height:1.55;}
+.history-time{font-size:9.5px;}
+.final-stat span{font-size:11px;line-height:1.4;}
+.final-stat b{font-size:12px;line-height:1.3;}
+.cert-line,.cert-foot{line-height:1.55;}
+.rank .rrow{line-height:1.45;}
+@media(max-width:560px){
+  body{font-size:13px;line-height:1.5;}
+  .bill-title{letter-spacing:.055em;}
+  .bill-sub{font-size:9px;letter-spacing:.105em;line-height:1.45;}
+  .cfg-intro{font-size:10.5px;line-height:1.5;}
+  .cfg-title{font-size:11px;letter-spacing:.075em;}
+  .seg button{font-size:12px;letter-spacing:0;padding-inline:4px;}
+  .namerow input{font-size:13.5px;}
+  .brand-sm{font-size:12px;letter-spacing:.045em;}
+  .chip{font-size:10px;}
+  .actionbar .status{font-size:12.5px;}
+  .modal{font-size:13.5px;line-height:1.55;}
+  .rulecard{font-size:12px;line-height:1.55;}
+  .history-entry{font-size:11.5px;}
+  .final-stat span{font-size:10px;}
+  .final-stat b{font-size:11px;}
+}
+@media(prefers-reduced-motion:reduce){
+  *{scroll-behavior:auto;}
+}
