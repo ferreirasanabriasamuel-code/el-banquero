@@ -1,0 +1,35 @@
+/* EL BANQUERO · CRÓNICA Y ESTADÍSTICAS
+   Complemento editorial para el historial de mesa y el cierre de partida. */
+.history-panel{
+  position:fixed; z-index:95; right:14px; top:72px; width:min(390px,calc(100vw - 28px));
+  max-height:min(72vh,620px); display:flex; flex-direction:column; overflow:hidden;
+  color:#20304A; background:rgba(247,241,225,.97); border:2px solid #2A4A70;
+  border-radius:16px; box-shadow:0 18px 48px rgba(18,29,48,.34),inset 0 0 0 1px rgba(168,124,36,.65);
+  backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+}
+.history-panel.hidden{display:none;}
+.history-head{display:flex; align-items:center; justify-content:space-between; gap:12px;
+  padding:13px 15px; background:linear-gradient(135deg,#F7F1E1,#EDE3CC); border-bottom:1px solid rgba(42,74,112,.2);}
+.history-head b{display:block; font:700 11px var(--font); letter-spacing:.16em;}
+.history-head small{display:block; margin-top:3px; font:600 10px var(--font); color:#71809A;}
+.history-close{width:30px;height:30px;border-radius:50%;border:1px solid rgba(42,74,112,.2);
+  background:#fff;color:#20304A;font-size:22px;line-height:1;cursor:pointer;}
+.history-list{overflow:auto;padding:8px 12px 12px;overscroll-behavior:contain;}
+.history-entry{display:grid;grid-template-columns:42px 1fr;gap:8px;padding:9px 2px;
+  border-bottom:1px solid rgba(42,74,112,.1);font:500 11.5px/1.45 var(--font);color:#394B67;}
+.history-entry:last-child{border-bottom:0;}
+.history-time{font:700 9px var(--font);letter-spacing:.04em;color:#A17A2B;padding-top:2px;}
+.history-empty{padding:22px 10px;text-align:center;font:500 12px/1.5 var(--font);color:#7B8799;}
+.final-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:12px 0 14px;}
+.final-stat{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;
+  padding:8px 10px;border-radius:10px;background:rgba(32,48,74,.055);border:1px solid rgba(32,48,74,.11);}
+.final-stat span{font:600 10.5px/1.3 var(--font);color:#68758A;}
+.final-stat b{font:800 11.5px/1.2 var(--font);color:#20304A;text-align:right;}
+#btn-history{font-size:20px;font-weight:800;line-height:1;}
+@media(max-width:560px){
+ .history-panel{top:auto;right:8px;bottom:8px;width:calc(100vw - 16px);max-height:58dvh;}
+ .final-stats{grid-template-columns:1fr 1fr;gap:5px;}
+ .final-stat{padding:7px 8px;}
+ .final-stat span{font-size:9.5px;}
+}
+@media(prefers-reduced-motion:reduce){.history-panel{scroll-behavior:auto;}}
