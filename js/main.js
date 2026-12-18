@@ -296,6 +296,8 @@ function showFinal(){
 
 /* ---------------- EVENTOS DE INTERFAZ ---------------- */
 $('#btn-start').onclick = () => { Sfx.click(); startGame(); };
+$('#btn-history').onclick = () => { Sfx.click(); toggleHistory(); };
+$('#history-close').onclick = () => { Sfx.click(); toggleHistory(false); };
 
 /* ---------------- EVENTOS DEL MODO ONLINE ---------------- */
 $('#btn-online').onclick = () => { Sfx.click(); showOnlineMenu(); };
