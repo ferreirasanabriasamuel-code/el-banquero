@@ -135,9 +135,48 @@ window.Online = (() => {
     return true;
   }
 
+  /* ---------------- chat de sala ---------------- */
+  const chatLast = new Map();
+  function receiveChat(p){
+    if(!p || !started || !active) return;
+    const clean = String(p.text || '').replace(/[\\u0000-\\u001F\\u007F]/g, ' ').trim().slice(0, 240);
+    if(!clean) return;
+    if(p.t === 'chat' && isHost){
+      const sender = roster.find(r => r.cid === p.cid && r.slot === p.slot);
+      if(!sender) return;
+      const now = Date.now(), last = chatLast.get(sender.cid) || 0;
+      if(now - last < 800) return;
+      chatLast.set(sender.cid, now);
+      const message = {t:'chatmsg', slot:sender.slot, text:clean, at:now};
+      broadcast(message);
+      if(ui.onChat) ui.onChat({slot:sender.slot, name:sender.name, text:clean, at:now});
+      return;
+    }
+    if(p.t === 'chatmsg'){
+      const sender = roster.find(r => r.slot === p.slot);
+      if(!sender) return;
+      if(ui.onChat) ui.onChat({slot:sender.slot, name:sender.name, text:clean, at:Number(p.at) || Date.now()});
+    }
+  }
+  function sendChat(text){
+    if(!active || !started || !ch) return false;
+    const clean = String(text || '').replace(/[\\u0000-\\u001F\\u007F]/g, ' ').trim().slice(0, 240);
+    if(!clean) return false;
+    if(isHost){
+      const now = Date.now();
+      const message = {t:'chatmsg', slot:mySlot, text:clean, at:now};
+      broadcast(message);
+      if(ui.onChat) ui.onChat({slot:mySlot, name:myName, text:clean, at:now});
+    }else{
+      broadcast({t:'chat', cid:myCid, slot:mySlot, text:clean});
+    }
+    return true;
+  }
+
   /* ---------------- mensajes entrantes ---------------- */
   function handleMsg(p){
     if(!p || !p.t) return;
+    if(p.t === 'chat' || p.t === 'chatmsg'){ receiveChat(p); return; }
     if(isHost){
       if(p.t === 'hello') onHello(p);
       else if(p.t === 'act') hostDispatch(p);   /* acción de un invitado */
@@ -332,6 +371,7 @@ window.Online = (() => {
     sb = null; ch = null;
     active = false; isHost = false; started = false; gotRoster = false;
     roster = []; mySlot = -1; myRejoinSlot = -1;
+    chatLast.clear();
     seq = 0; lastSeq = 0; rec = []; pendingModal = null;
     guestQueue = []; guestBusy = false; shownWinner = false; mirrorOpen = false;
     evHandling = false; silent = false; lagUntil = 0;   /* higiene de estado para la próxima sala */
@@ -667,7 +707,7 @@ window.Online = (() => {
     get roster(){ return curRoster(); },
     get started(){ return started; },
     createRoom, joinRoom, leave, hostStart, backToLobby,
-    sendAction, isMySeat, lagged, hostDispatch,
+    sendChat, sendAction, isMySeat, lagged, hostDispatch,
     subastaBroadcast, subastaOfferTa, subastaCounter, subastaPass, subastaStop, subastaAcceptTrade,
     subastaConfirm, subastaConfirmOk, subastaConfirmNo, subastaDelOffer,
     get mySlot(){ return mySlot; },
