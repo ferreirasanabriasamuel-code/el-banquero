@@ -129,6 +129,7 @@
     <div class="tools">
       <button class="iconbtn" id="btn-sound" title="Sonido" aria-label="Sonido"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></button>
       <button class="iconbtn" id="btn-rules" title="Cómo jugar" aria-label="Cómo jugar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></button>
+      <button class="iconbtn" id="btn-history" title="Historial de la partida" aria-label="Historial de la partida">☷</button>
       <button class="iconbtn" id="btn-restart" title="Nueva partida" aria-label="Nueva partida"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg></button>
     </div>
   </header>
@@ -186,6 +187,7 @@
       <div class="cert-foot" id="certFoot">—</div>
     </div>
     <div class="podium" id="podium"></div>
+    <div class="final-stats" id="final-stats"></div>
     <div class="rank" id="rank"></div>
     <div class="btnrow">
       <button class="btn" id="btn-again">Jugar otra vez</button>
@@ -194,14 +196,15 @@
   </div>
 </div>
 
+<aside id="history-panel" class="history-panel hidden" aria-label="Historial de acontecimientos"><div class="history-head"><div><b>CRÓNICA DE LA PARTIDA</b><small><span id="history-count">0</span> acontecimientos recientes</small></div><button id="history-close" class="history-close" aria-label="Cerrar historial">×</button></div><div id="history-list" class="history-list"></div></aside>
 <div class="toasts" id="toasts" aria-live="polite"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/data.js?v=20251127g"></script>
 <script src="js/engine.js?v=20261217c"></script>
-<script src="js/ui.js?v=20261217b"></script>
+<script src="js/ui.js?v=20261218f"></script>
 <script src="js/online.js?v=20261218a"></script>
 <script src="js/flow.js?v=20261217e"></script>
-<script src="js/main.js?v=20251127g"></script>
+<script src="js/main.js?v=20261218f"></script>
 </body>
 </html>
