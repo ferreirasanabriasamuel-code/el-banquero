@@ -9,16 +9,26 @@ const CFG = {count:2, target:5000000, rounds:30, dice:1, idle:0};
 /* esc() viene de ui.js (carga antes): escape HTML global para nombres que
    viajan por internet y van a innerHTML. */
 
+/* Solo el grupo que acaba de cambiar recibe la animación de la línea. */
+let segmentToAnimate = null;
+
 function buildSeg(id, opts, labels, get, set, redraw){
   const box = $(id);
   box.innerHTML = '';
   opts.forEach((o, k) => {
     const b = document.createElement('button');
     b.textContent = labels[k];
-    b.className = get() === o ? 'on' : '';
+    const selected = get() === o;
+    b.className = selected ? 'on' : '';
+    if(selected && segmentToAnimate === id) b.classList.add('line-animate');
     /* redraw: qué pantalla re-pintar tras elegir (local u online); por
        defecto la de configuración local */
-    b.onclick = () => { Sfx.click(); set(o); (redraw || buildConfig)(); };
+    b.onclick = () => {
+      Sfx.click();
+      segmentToAnimate = id;
+      set(o);
+      (redraw || buildConfig)();
+    };
     box.appendChild(b);
   });
 }
@@ -41,6 +51,7 @@ function buildConfig(){
       <input maxlength="12" data-i="${i}" value="${defaultName(i)}" placeholder="${pal.name}">`;
     list.appendChild(row);
   }
+  segmentToAnimate = null;
 }
 
 function defaultName(i){ return 'Jugador ' + (i + 1); }
@@ -55,6 +66,7 @@ function buildOnlineConfig(){
   buildSeg('#seg-on-target', [3000000,5000000,7000000], ['Gs. 3.000.000','Gs. 5.000.000','Gs. 7.000.000'], () => ON_CFG.target, v => ON_CFG.target = v, buildOnlineConfig);
   buildSeg('#seg-on-rounds', [30,50,0], ['30 rondas','50 rondas','∞'], () => ON_CFG.rounds, v => ON_CFG.rounds = v, buildOnlineConfig);
   buildSeg('#seg-on-dice', [1,2], ['1 dado','2 dados'], () => ON_CFG.dice, v => ON_CFG.dice = v, buildOnlineConfig);
+  segmentToAnimate = null;
 }
 
 function hideAllScreens(){
