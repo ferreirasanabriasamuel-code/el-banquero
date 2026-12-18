@@ -120,7 +120,6 @@ function startGameOnline(rosterList, cfg, asHost){
      invitado ve el tablero sin fichas. El número de asiento es el id. */
   buildTokens(asHost ? Engine.snapshot().players : players.map((p, i) => ({...p, id: i})));
   setDie($('#die1'), 6); setDie($('#die2'), 6);   /* descansan en 6, como el modo local */
-  Sfx.inicia();                          /* la partida arranca en todas las pantallas */
   if(asHost){
     renderAll();
     const st = Engine.snapshot();
@@ -129,6 +128,7 @@ function startGameOnline(rosterList, cfg, asHost){
   } else {
     $('#status').textContent = 'Sincronizando con el anfitrión…';
   }
+  playStartJingleAfterBoard();
 }
 
 /* Ganchos que el módulo Online dispara según lo que llegue por el canal */
@@ -156,6 +156,15 @@ Online.ui.onRejected = msg => {
   onOnlineMsg(msg);
 };
 
+/* El jingle entra después de que el tablero tuvo tiempo de pintarse.
+   Dos frames aseguran el primer render; la pausa corta evita que el audio
+   se adelante a la animación de entrada de la pantalla. */
+function playStartJingleAfterBoard(){
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    setTimeout(() => Sfx.inicia(), 320);
+  }));
+}
+
 /* ---------------- BILLETE CONMEMORativo ----------------
    título y subtítulo centrados; la serie y el sello de moneda se
    quitaron a pedido — el banner queda limpio */
@@ -180,7 +189,6 @@ function startGame(){
   buildTokens(st.players);
   setDie($('#die1'), 6); setDie($('#die2'), 6);   /* descansan en 6, como el vídeo */
   renderAll();
-  Sfx.inicia();                          /* jingle de arranque de la partida */
 
   const names = st.order.map(i => st.players[i].name).join(' → ');
   toast('Orden de turno: ' + names, 'gold');
@@ -190,6 +198,7 @@ function startGame(){
   log('🎲 Orden de turno: <b>' + names + '</b>');
   const extras = st.players.filter(p => p.cash > START_CASH).length;
   if(extras) log('🤝 Los jugadores 2.º–' + CFG.count + '.º arrancan con +' + money(STEP_EXTRA) + ' por posición de salida.');
+  playStartJingleAfterBoard();
 }
 
 /* ---------------- VENTANA DE VICTORIA ---------------- */
