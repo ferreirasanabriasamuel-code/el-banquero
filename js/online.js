@@ -139,7 +139,7 @@ window.Online = (() => {
   const chatLast = new Map();
   function receiveChat(p){
     if(!p || !started || !active) return;
-    const clean = String(p.text || '').replace(/[\\u0000-\\u001F\\u007F]/g, ' ').trim().slice(0, 240);
+    const clean = String(p.text || '').replace(/[\x00-\x1F\x7F]/g, ' ').trim().slice(0, 240);
     if(!clean) return;
     if(p.t === 'chat' && isHost){
       const sender = roster.find(r => r.cid === p.cid && r.slot === p.slot);
@@ -160,7 +160,7 @@ window.Online = (() => {
   }
   function sendChat(text){
     if(!active || !started || !ch) return false;
-    const clean = String(text || '').replace(/[\\u0000-\\u001F\\u007F]/g, ' ').trim().slice(0, 240);
+    const clean = String(text || '').replace(/[\x00-\x1F\x7F]/g, ' ').trim().slice(0, 240);
     if(!clean) return false;
     if(isHost){
       const now = Date.now();
