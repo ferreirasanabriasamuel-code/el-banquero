@@ -1,0 +1,12 @@
+/* RENDIMIENTO · reduce trabajo gráfico continuo, conserva las animaciones de juego.
+   Los efectos decorativos permanentes no aportan información y mantenían
+   la GPU activa incluso durante la espera entre turnos. */
+.seal .rays{animation:none!important;}
+.turnpill i{animation:none!important;}
+.token.active::before{animation:none!important;opacity:.72;}
+.btn.pbtn:not(:disabled){animation:none!important;}
+.token{will-change:auto;}
+.history-panel{
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
