@@ -13,8 +13,8 @@
    {k:'roll'|'ev'|'toast'}) y modal (espejo de la decisión en curso).
    ================================================================ */
 window.Online = (() => {
-  const URL = 'https://wtiphurunbmzuelywzwk.supabase.co';
-  const KEY = 'sb_publishable_8V1w0pGlt3U36Fz79kNVxg_RGBbFT6L';
+  const URL = 'https://dimbdiqfhzshumztziyb.supabase.co';
+  const KEY = 'sb_publishable_APuflAGd7CXQEgFUut5E5g_E6Gtp94L';
 
   let sb = null, ch = null;
   let active = false, isHost = false, started = false;
