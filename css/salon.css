@@ -1,0 +1,190 @@
+/* SALÓN · cuarta pasada de acabado
+   Pantallas de acceso, sala online y certificado final. Solo presentación. */
+.config-card{
+  isolation:isolate;
+}
+.config-card::after{
+  content:"";
+  position:absolute;
+  inset:5px;
+  border:1px solid rgba(255,255,255,.42);
+  border-radius:13px;
+  pointer-events:none;
+  z-index:0;
+}
+.bill{
+  min-height:86px;
+  border-color:rgba(38,63,96,.72);
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.72),inset 0 0 0 3px rgba(184,139,53,.34),0 5px 13px rgba(32,48,74,.09);
+}
+.bill-title{
+  font-weight:700;
+  text-shadow:0 1px 0 #fff,0 2px 5px rgba(32,48,74,.08);
+}
+.bill-sub{
+  line-height:1.55;
+}
+.cfg-title{
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.cfg-title::before,.cfg-title::after{
+  content:"";
+  height:1px;
+  flex:1;
+  background:linear-gradient(90deg,transparent,rgba(168,127,31,.36));
+}
+.cfg-title::after{
+  background:linear-gradient(90deg,rgba(168,127,31,.36),transparent);
+}
+.seg button{
+  min-height:38px;
+  position:relative;
+  overflow:hidden;
+}
+.seg button.on{
+  background:linear-gradient(180deg,#30496D,#1B2D49);
+  border-color:#142640;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 3px 8px rgba(23,39,66,.18);
+}
+.seg button.on::after{
+  content:"";
+  position:absolute;
+  left:22%;right:22%;bottom:3px;
+  height:2px;border-radius:2px;
+  background:#E9C34D;
+}
+.namerow input{
+  min-height:40px;
+}
+#screen-online .config-card,#screen-lobby .config-card{
+  max-width:520px;
+}
+#screen-online .bill,#screen-lobby .bill{
+  margin-bottom:18px;
+}
+#screen-online .btn,#screen-lobby .btn{
+  min-height:43px;
+}
+#screen-lobby #lobby-code{
+  color:#A77B24;
+  font-variant-numeric:tabular-nums;
+  letter-spacing:.12em;
+}
+#lobby-list{
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+  margin:7px 0 12px;
+}
+.lobrow{
+  border-radius:8px;
+  padding:11px 13px;
+  background:linear-gradient(110deg,rgba(255,255,255,.82),rgba(246,240,225,.68));
+  border-color:rgba(184,139,53,.28);
+}
+.lobrow .dot{
+  width:29px;height:29px;
+  border:2px solid rgba(255,255,255,.86);
+  box-shadow:inset 0 -3px 6px rgba(0,0,0,.18),0 2px 5px rgba(32,48,74,.14);
+}
+.lobrow .lt{
+  background:linear-gradient(180deg,#30496D,#1B2D49);
+  border:1px solid rgba(15,30,50,.18);
+}
+.lobrow .lt.off{
+  background:linear-gradient(180deg,#D85A4F,#B52F2A);
+}
+.onmsg{
+  border-radius:7px;
+  color:#71551D;
+  background:linear-gradient(110deg,rgba(233,195,77,.19),rgba(255,252,242,.76));
+  border-color:rgba(184,139,53,.34);
+  line-height:1.5;
+}
+.onwait{
+  padding:12px;
+  border:1px dashed rgba(184,139,53,.42);
+  border-radius:8px;
+  background:rgba(255,255,255,.35);
+}
+/* El certificado y el podio cierran la partida con aspecto de premio físico. */
+#screen-final .modal{
+  border-color:rgba(184,139,53,.66);
+}
+.cert{
+  border-color:#294565;
+  outline:1px solid rgba(184,139,53,.56);
+  outline-offset:-7px;
+}
+.cert-head{
+  letter-spacing:.12em;
+}
+.cert-name{
+  font-weight:700;
+  text-shadow:0 1px 0 rgba(255,255,255,.85);
+}
+.cert-amount{
+  color:#263F60;
+  font-weight:700;
+  font-variant-numeric:tabular-nums;
+}
+.podium{
+  align-items:flex-end;
+  gap:8px;
+  margin:20px 0 12px;
+}
+.pod .av{
+  border:3px solid #FFFCF4;
+  box-shadow:0 0 0 1px rgba(184,139,53,.65),0 4px 9px rgba(32,48,74,.18);
+}
+.pod .bar{
+  border:1px solid rgba(130,99,38,.28);
+  background:linear-gradient(180deg,#F5D77E,#C99A37);
+  color:#493712;
+  border-radius:7px 7px 3px 3px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 3px 8px rgba(32,48,74,.12);
+}
+.pod:nth-child(2) .bar{
+  background:linear-gradient(180deg,#DCE4EB,#AEBCCB);
+  color:#29394C;
+}
+.pod:nth-child(3) .bar{
+  background:linear-gradient(180deg,#D9A27C,#A96843);
+  color:#fff9ef;
+}
+.pod .nm{
+  color:#243653;
+  font-size:11px;
+}
+.rank{
+  border-radius:8px;
+  border-color:rgba(184,139,53,.32);
+  background:rgba(255,255,255,.3);
+}
+.rank .rrow{
+  padding:9px 12px;
+  font-variant-numeric:tabular-nums;
+}
+.rank .rrow .r1{
+  color:#9A7128;
+  font-family:var(--serif);
+}
+.rank .rrow .nw{
+  font-weight:800;
+}
+@media(max-width:560px){
+  .bill{min-height:76px;padding:13px 48px;}
+  .bill::before,.bill::after{width:34px;height:34px;}
+  .seg{gap:5px;}
+  .seg button{min-height:40px;padding:8px 4px;}
+  .pod{gap:4px;}
+  .pod .av{width:32px;height:32px;}
+  .pod .nm{font-size:10px;}
+  .rank .rrow{grid-template-columns:24px minmax(0,1fr) auto;gap:5px;padding:8px;}
+  .rank .rrow .cash{display:none;}
+}
+@media(prefers-reduced-motion:reduce){
+  .seg button{transition:none!important;}
+}
