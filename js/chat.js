@@ -45,13 +45,22 @@ window.Chat = (() => {
   }
   function init(){
     const tools = document.querySelector('.topbar .tools');
-    if(!tools || document.getElementById('chat-toggle')) return;
-    button = document.createElement('button');
-    button.id = 'chat-toggle'; button.className = 'iconbtn hidden';
-    button.type = 'button'; button.textContent = '☏';
-    button.title = 'Chat de la partida'; button.setAttribute('aria-label','Abrir chat');
-    const history = document.getElementById('btn-history');
-    tools.insertBefore(button, history ? history.nextSibling : tools.firstChild);
+    if(!tools) return;
+    button = document.getElementById('chat-toggle');
+    if(!button){
+      button = document.createElement('button');
+      button.id = 'chat-toggle'; button.className = 'iconbtn hidden';
+      button.type = 'button'; button.textContent = '☏';
+      button.title = 'Chat de la partida'; button.setAttribute('aria-label','Abrir chat');
+      const history = document.getElementById('btn-history');
+      tools.insertBefore(button, history ? history.nextSibling : tools.firstChild);
+    }
+    if(document.getElementById('chat-panel')){
+      panel = document.getElementById('chat-panel');
+      list = panel.querySelector('#chat-messages');
+      input = panel.querySelector('#chat-input');
+      return;
+    }
     panel = document.createElement('aside');
     panel.id = 'chat-panel'; panel.className = 'chat-panel hidden';
     panel.setAttribute('aria-label','Chat de la partida');
@@ -72,7 +81,7 @@ window.Chat = (() => {
     });
   }
   function setEnabled(value){
-    if(!button) init();
+    if(!panel || !button) init();
     enabled = !!value;
     button.classList.toggle('hidden', !enabled);
     if(!enabled) setOpen(false);
