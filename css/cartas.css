@@ -1,0 +1,88 @@
+/* EL BANQUERO · cartas de evento y decisiones · 18/12/2026
+   Capa visual aditiva: no modifica el flujo ni la lógica de los modales. */
+#overlay .modal{
+  position:relative;
+  border:1px solid rgba(168,124,36,.42);
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(201,153,47,.10),transparent 48%),
+    linear-gradient(145deg,#fffdf6 0%,#f4ecd9 100%);
+  box-shadow:0 28px 70px rgba(17,29,48,.42),inset 0 0 0 1px rgba(255,255,255,.85);
+}
+#overlay .modal:has(.deedhead){padding:13px;}
+#overlay .modal:has(.deedhead)::before{
+  content:"";position:absolute;inset:6px;border:1px solid rgba(168,124,36,.22);
+  border-radius:15px;pointer-events:none;
+}
+#overlay .deedhead{
+  position:relative;isolation:isolate;overflow:hidden;
+  padding:19px 17px 17px;border-radius:13px;
+  border:1px solid rgba(255,255,255,.34);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.30),inset 0 -16px 30px rgba(0,0,0,.10),0 8px 18px rgba(25,38,57,.16);
+}
+#overlay .deedhead::before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:repeating-linear-gradient(135deg,rgba(255,255,255,.055) 0 1px,transparent 1px 7px);
+  opacity:.75;
+}
+#overlay .deedhead::after{
+  content:"";position:absolute;inset:7px;border:1px solid rgba(255,255,255,.23);
+  border-radius:8px;pointer-events:none;
+}
+#overlay .deedhead .g{
+  font-size:10px;letter-spacing:.19em;font-weight:800;line-height:1.5;
+  text-shadow:0 1px 2px rgba(0,0,0,.12);
+}
+#overlay .deedhead .n{
+  margin-top:7px;font-family:var(--serif);font-size:clamp(21px,5vw,27px);
+  line-height:1.16;letter-spacing:.015em;text-wrap:balance;
+  text-shadow:0 2px 9px rgba(0,0,0,.12);
+}
+#overlay .deedhead .p{
+  margin-top:8px;font-size:15px;font-weight:700;letter-spacing:.025em;
+}
+#overlay .modal:has(.cardtop) .deedhead{
+  min-height:178px;display:flex;flex-direction:column;justify-content:center;
+  padding:25px 20px;text-align:center;
+  background-image:radial-gradient(circle at 50% 48%,rgba(255,255,255,.17),transparent 58%);
+}
+#overlay .modal:has(.cardtop) .cardtop{gap:13px;margin-bottom:13px;}
+#overlay .modal:has(.cardtop) .cardtop svg{width:27px;height:27px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.16));}
+#overlay .modal:has(.cardtop) .deedhead .n{
+  font-family:var(--serif);font-size:clamp(18px,4.6vw,22px)!important;
+  line-height:1.42!important;margin:0!important;font-weight:600;
+}
+#overlay .modal:has(.cardtop) .btnrow{margin:15px 4px 3px;}
+#overlay .modal:has(.cardtop) #m-ok{min-width:145px;}
+#overlay .rentrows{
+  margin:13px 2px;border-radius:10px;border:1px solid rgba(42,57,78,.14);
+  background:rgba(255,255,255,.48);overflow:hidden;
+}
+#overlay .rentrows div{gap:12px;padding:10px 12px;font-size:12.5px;line-height:1.35;}
+#overlay .rentrows div span:last-child{font-weight:800;color:#263854;text-align:right;white-space:nowrap;}
+#overlay .rentrows .hl{color:#96701f!important;}
+#overlay .mtext{
+  margin:12px 4px;padding:11px 13px;border-left:3px solid rgba(201,153,47,.72);
+  border-radius:0 9px 9px 0;background:rgba(201,153,47,.075);
+  font-size:13.5px;line-height:1.55;
+}
+#overlay .modal .btnrow{gap:9px;}
+#overlay .modal .btnrow .btn{min-height:44px;box-shadow:0 5px 13px rgba(32,48,74,.12);}
+#overlay .modal .btnrow .btn.alt{box-shadow:inset 0 1px 0 #fff;border-color:rgba(32,48,74,.22);}
+#overlay .deedhead[style*="#20304A"]{
+  background-image:radial-gradient(circle at 50% 0%,rgba(201,153,47,.24),transparent 65%);
+}
+#overlay .deedhead[style*="#20304A"] .n{font-size:23px!important;}
+#overlay .onwait{
+  margin:13px 3px 3px;padding:12px;border:1px dashed rgba(42,74,112,.28);
+  border-radius:10px;background:rgba(42,74,112,.055);text-align:center;
+}
+@media(max-width:480px){
+  #overlay{padding:10px;}
+  #overlay .modal:has(.deedhead){padding:11px;}
+  #overlay .modal:has(.cardtop) .deedhead{min-height:164px;padding:22px 16px;}
+  #overlay .rentrows div{font-size:11.5px;padding:9px 10px;}
+  #overlay .modal .btnrow .btn{flex:1 1 125px;padding:12px 13px;font-size:12.5px;}
+}
+@media(prefers-reduced-motion:reduce){
+  #overlay .modal{animation:none;}
+}
