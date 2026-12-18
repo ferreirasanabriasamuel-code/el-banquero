@@ -321,7 +321,10 @@ function showFinal(){
 
 /* ---------------- EVENTOS DE INTERFAZ ---------------- */
 $('#btn-start').onclick = () => { Sfx.click(); startGame(); };
-if(window.Chat) Chat.init();
+if(window.Chat){
+  Chat.init();
+  Online.ui.onChat = message => Chat.receive(message);
+}
 $('#btn-history').onclick = () => { Sfx.click(); toggleHistory(); };
 $('#history-close').onclick = () => { Sfx.click(); toggleHistory(false); };
 
