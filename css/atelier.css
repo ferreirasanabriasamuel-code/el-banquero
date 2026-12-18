@@ -1,0 +1,180 @@
+/* ATELIER · nueva capa de identidad visual de El Banquero
+   Acabado editorial de juego de mesa premium. Solo CSS: sin dependencias,
+   sin filtros continuos y con movimiento respetuoso en Android. */
+:root{
+  --atelier-paper:#F5EFDF;
+  --atelier-cream:#FFFCF4;
+  --atelier-navy:#172742;
+  --atelier-gold:#B88B35;
+  --atelier-hairline:rgba(31,48,74,.16);
+}
+body{
+  background-color:#E9E1CF;
+  background-image:
+    radial-gradient(ellipse at 50% -12%,rgba(255,255,255,.92),transparent 52%),
+    radial-gradient(ellipse at 50% 110%,rgba(185,151,91,.12),transparent 48%),
+    linear-gradient(135deg,#F1EADB,#E9E1CF);
+}
+#aurora-bg{
+  background:
+    radial-gradient(ellipse at 50% 0%,#344C70 0%,#243653 43%,#17243A 100%);
+}
+.config-card{
+  border:1px solid rgba(201,153,47,.72);
+  border-radius:18px;
+  background:
+    linear-gradient(135deg,rgba(255,255,255,.72),transparent 38%),
+    repeating-linear-gradient(0deg,rgba(32,48,74,.018) 0 1px,transparent 1px 5px),
+    linear-gradient(145deg,#FBF6E9,#EFE6D2);
+  box-shadow:
+    inset 0 0 0 5px rgba(255,252,242,.72),
+    inset 0 0 0 6px rgba(168,124,36,.22),
+    0 24px 58px rgba(16,29,49,.24);
+}
+.config-card::before{inset:11px;border:1px solid rgba(168,124,36,.48);border-radius:11px;}
+.bill{
+  border:1px solid rgba(168,124,36,.75);
+  border-radius:9px;
+  background:
+    radial-gradient(circle at 50% 50%,rgba(201,153,47,.10),transparent 58%),
+    repeating-linear-gradient(135deg,rgba(32,48,74,.035) 0 1px,transparent 1px 6px),
+    linear-gradient(145deg,#FFFCF3,#F0E6D0);
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.72),inset 0 0 0 4px rgba(168,124,36,.24),0 7px 18px rgba(32,48,74,.10);
+}
+.bill-title{letter-spacing:.09em;text-shadow:0 1px 0 #fff;}
+.bill-sub{letter-spacing:.22em;}
+.cfg-title{
+  color:#8A6A2D;
+  font-size:10px;
+  letter-spacing:.19em;
+  margin-top:14px;
+}
+.seg{gap:6px;}
+.seg button{
+  border-radius:8px;
+  border-color:rgba(42,74,112,.22);
+  background:linear-gradient(180deg,rgba(255,255,255,.84),rgba(241,235,220,.78));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 2px 5px rgba(32,48,74,.06);
+}
+.seg button.on{
+  background:linear-gradient(180deg,#344F75,#1D3150);
+  border-color:#152640;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 4px 11px rgba(23,39,66,.24);
+}
+.namerow input{
+  border-radius:8px;
+  background:rgba(255,255,255,.72);
+  border-color:rgba(42,74,112,.25);
+  box-shadow:inset 0 1px 3px rgba(32,48,74,.05);
+}
+.namerow input:focus{border-color:var(--atelier-gold);box-shadow:0 0 0 3px rgba(184,139,53,.12);}
+.btn{
+  border-radius:9px;
+  background:linear-gradient(180deg,#30496D 0%,#1B2D49 100%);
+  border:1px solid rgba(12,26,47,.72);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 5px 0 #111F34,0 9px 18px rgba(18,34,57,.18);
+  letter-spacing:.055em;
+}
+.btn:hover{filter:brightness(1.09);}
+.btn:active{transform:translateY(3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 2px 0 #111F34,0 4px 9px rgba(18,34,57,.16);}
+.btn.alt{
+  color:#243653;
+  background:linear-gradient(180deg,#FFFEF8,#EDE4D2);
+  border:1px solid rgba(42,58,81,.28);
+  box-shadow:inset 0 1px 0 #fff,0 4px 0 #D8CFBD,0 7px 14px rgba(18,34,57,.10);
+}
+.btn.warn{background:linear-gradient(180deg,#E65C50,#BD302C);}
+.topbar{padding-top:12px;}
+.brand-sm{letter-spacing:.14em;text-shadow:0 2px 8px rgba(0,0,0,.22);}
+.tools{
+  border-radius:9px;
+  background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(235,229,215,.82));
+  border-color:rgba(255,255,255,.62);
+  box-shadow:inset 0 1px 0 #fff,0 4px 12px rgba(10,20,38,.18);
+}
+.iconbtn{color:#203653;}
+.iconbtn:hover{background:rgba(255,255,255,.82);}
+.chip{
+  border-radius:7px;
+  background:linear-gradient(180deg,#FFFEFA,#EEE7D8);
+  border:1px solid rgba(255,255,255,.75);
+  box-shadow:inset 0 1px 0 #fff,0 3px 8px rgba(12,24,42,.13);
+}
+.board{
+  border-color:#263F60;
+  border-radius:calc(5.8em);
+  background:
+    radial-gradient(ellipse at 50% 48%,rgba(255,255,255,.72),transparent 70%),
+    repeating-linear-gradient(45deg,rgba(32,48,74,.018) 0 1px,transparent 1px 7px),
+    linear-gradient(145deg,#F8F2E3,#E9DEC5);
+  box-shadow:
+    inset 0 0 0 3px rgba(255,255,255,.30),
+    inset 0 0 0 5px rgba(184,139,53,.38),
+    0 22px 48px rgba(8,18,34,.36),
+    0 5px 12px rgba(8,18,34,.18);
+}
+.board::before{inset:1.35em;border:.16em solid rgba(184,139,53,.88);}
+.board::after{inset:.92em;border:.07em solid rgba(38,63,96,.42);}
+.tile{
+  border-radius:calc(var(--tilerad)*.82);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.66),inset 0 -2px 4px rgba(0,0,0,.24),0 3px 7px rgba(15,22,44,.28);
+}
+.tile.owned{filter:saturate(1.06);}
+.tile.zonefull{filter:saturate(1.12) brightness(1.035);}
+.center{
+  border-radius:12px;
+  background:
+    radial-gradient(ellipse at 50% 45%,rgba(255,255,255,.56),rgba(255,255,255,.10) 65%,transparent 100%),
+    repeating-linear-gradient(45deg,rgba(32,48,74,.025) 0 1px,transparent 1px 8px);
+}
+.pcard{
+  border-radius:8px;
+  background:linear-gradient(145deg,#FFFEF8,#F0E8D8);
+  border:1px solid rgba(184,139,53,.44);
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.76),inset 0 0 0 3px rgba(184,139,53,.13),0 5px 13px rgba(13,27,47,.18);
+}
+.pcard.active{
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.9),inset 0 0 0 3px rgba(184,139,53,.7),0 0 0 1px rgba(233,195,77,.22),0 7px 17px rgba(13,27,47,.22);
+}
+.actionbar .status{
+  border-radius:8px;
+  background:linear-gradient(180deg,#FFFEF8,#EFE7D7);
+  border:1px solid rgba(184,139,53,.36);
+  box-shadow:inset 0 1px 0 #fff,0 4px 11px rgba(13,27,47,.13);
+}
+.modal{
+  border-radius:12px;
+  border:1px solid rgba(184,139,53,.5);
+  background:
+    linear-gradient(145deg,rgba(255,255,255,.72),transparent 42%),
+    repeating-linear-gradient(0deg,rgba(32,48,74,.014) 0 1px,transparent 1px 5px),
+    linear-gradient(145deg,#FFFCF3,#F0E8D8);
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.68),0 24px 58px rgba(8,18,34,.42);
+}
+.modal h3{font-family:var(--serif);letter-spacing:.025em;}
+.deedhead,.winhead{border-radius:9px;}
+.rentrows{border-radius:8px;}
+.rentrows div:nth-child(odd){background:rgba(32,48,74,.045);}
+.brow,.alist .abtn,.rulecard,.lobrow{
+  border-radius:8px;
+  border-color:rgba(184,139,53,.25);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.78),0 3px 9px rgba(32,48,74,.07);
+}
+.toast{
+  border-radius:7px;
+  box-shadow:inset 0 0 0 1px rgba(255,252,242,.9),inset 0 0 0 2px rgba(168,124,36,.38),0 9px 24px rgba(8,18,34,.28);
+}
+.cert{
+  border-radius:8px;
+  background:
+    repeating-linear-gradient(45deg,rgba(32,48,74,.025) 0 1px,transparent 1px 7px),
+    linear-gradient(145deg,#FFFCF3,#F0E8D8);
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.68),inset 0 0 0 4px rgba(168,124,36,.55),0 8px 20px rgba(32,48,74,.12);
+}
+@media (max-width:720px){
+  .config-card{box-shadow:inset 0 0 0 4px rgba(255,252,242,.72),inset 0 0 0 5px rgba(168,124,36,.22),0 12px 30px rgba(16,29,49,.22);}
+  .modal{box-shadow:inset 0 0 0 2px rgba(255,255,255,.65),0 16px 38px rgba(8,18,34,.38);}
+}
+@media (prefers-reduced-motion:reduce){
+  .btn,.iconbtn,.seg button,.tile,.pcard{transition:none!important;}
+}
