@@ -1132,9 +1132,9 @@ function historyReset(){
   renderHistory();
 }
 function log(msg){
-  const holder = document.createElement('div');
-  holder.innerHTML = String(msg);
-  const clean = (holder.textContent || '').replace(/\\s+/g,' ').trim();
+  const clean = String(msg).replace(/<[^>]*>/g,'').replace(/&nbsp;/g,' ')
+    .replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>')
+    .replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/\\s+/g,' ').trim();
   if(!clean) return;
   GAME_HISTORY.unshift({text:clean, time:new Date().toLocaleTimeString('es-PY',{hour:'2-digit',minute:'2-digit'})});
   if(GAME_HISTORY.length > 80) GAME_HISTORY.length = 80;
@@ -1185,12 +1185,14 @@ async function handleEvents(ev, quick=false){
     } else if(e.type === 'freeze'){
       const p = Engine.snapshot().players[e.pi];
       toast('🔒 ' + p.name + ': el BCP congela todo su efectivo (' + money(e.amount) + '). Vuelve en ' + e.rounds + ' rondas.', 'bad');
+      log(p.name + ' deja temporalmente ' + money(e.amount) + ' en custodia del BCP.');
       Sfx.loss();
       log('🏦 <b>' + p.name + '</b> pierde su efectivo: el BCP lo devuelve en ' + e.rounds + ' rondas.');
     } else if(e.type === 'refund'){
       const p = Engine.snapshot().players[e.pi];
       coinBurst(e.pi);
       toast('🏦 El BCP le devuelve a ' + p.name + ' sus ' + money(e.amount) + '.', 'good');
+      log('El BCP devuelve ' + money(e.amount) + ' a ' + p.name + '.');
       Sfx.gain();
       log('🏦 <b>' + p.name + '</b> recupera ' + money(e.amount) + ' del BCP.');
     } else if(e.type === 'uenogain'){
@@ -1198,11 +1200,13 @@ async function handleEvents(ev, quick=false){
       coinBurst(e.pi);
       const m = e.msg && e.msg.own !== undefined ? (evMine ? e.msg.own : e.msg.wit) : e.msg;
       toast('🍀 ' + m + ' +' + money(e.delta), 'good');
+      log(m + ' · +' + money(e.delta));
       Sfx.gain();
     } else if(e.type === 'uenoloss'){
       const p = Engine.snapshot().players[e.pi];
       const m = e.msg && e.msg.own !== undefined ? (evMine ? e.msg.own : e.msg.wit) : e.msg;
       toast('💳 ' + m + ' −' + money(Math.abs(e.delta)), 'bad');
+      log(m + ' · −' + money(Math.abs(e.delta)));
       Sfx.loss();
     } else if(e.type === 'card'){
       GAME_METRICS.cards++;
@@ -1230,12 +1234,14 @@ async function handleEvents(ev, quick=false){
       const p = Engine.snapshot().players[e.pi];
       const lv = ['', 'casa', 'segunda casa', 'edificio'][e.level] || 'construcción';
       toast(p.name + ' construye ' + lv + ' en ' + tileName(e.tile) + ': renta ' + money(Engine.rentOf(e.tile)), 'gold');
+      log(p.name + ' mejora ' + tileName(e.tile) + ' al nivel ' + e.level + '. Renta: ' + money(Engine.rentOf(e.tile)) + '.');
       Sfx.build();
     } else if(e.type === 'trade'){
       GAME_METRICS.trades++;
       const pa = Engine.snapshot().players[e.a], pb = Engine.snapshot().players[e.b];
       toast('🤝 ' + pa.name + ' y ' + pb.name + ' intercambiaron ' + tileName(e.ta) + ' ↔ ' +
             tileName(e.tb) + ': el banco paga ' + money(TRADE_BONUS) + ' a cada uno.', 'gold');
+      log(pa.name + ' intercambia ' + tileName(e.ta) + ' por ' + tileName(e.tb) + ' con ' + pb.name + '.');
       Sfx.subastaFin();               /* canje cerrado: la subasta suena acelerada */
     } else if(e.type === 'bankrupt'){
       GAME_METRICS.bankruptcies++;
@@ -1262,6 +1268,7 @@ async function handleEvents(ev, quick=false){
     } else if(e.type === 'stepmove'){
       /* la animación la hace el flujo principal */
     } else if(e.type === 'round'){
+      log('Comienza la ronda ' + e.round + '.');
       /* sin ventana emergente: basta el resumen de arriba; el chip
          "Ronda" destella un instante para que se note el cambio */
       const chip = $('#chip-round');
