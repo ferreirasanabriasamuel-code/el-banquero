@@ -1121,10 +1121,41 @@ function toast(msg, cls=''){
   setTimeout(() => el.remove(), 2700);
 }
 
-/* El panel de historial se eliminó a petición del usuario:
-   la información importante llega como toasts. La función se
-   mantiene como no-op para no tocar el resto del flujo. */
-function log(msg){ /* sin registro */ }
+/* CRÓNICA DE LA PARTIDA · registro local de acontecimientos.
+   El anfitrión y los invitados mantienen su propio historial al reproducir
+   la misma secuencia de eventos. El registro no participa en la lógica. */
+const GAME_HISTORY = [];
+const GAME_METRICS = {transactions:0, income:0, expenses:0, purchases:0, builds:0, trades:0, cards:0, jail:0, bankruptcies:0};
+function historyReset(){
+  GAME_HISTORY.length = 0;
+  Object.keys(GAME_METRICS).forEach(k => GAME_METRICS[k] = 0);
+  renderHistory();
+}
+function log(msg){
+  const holder = document.createElement('div');
+  holder.innerHTML = String(msg);
+  const clean = (holder.textContent || '').replace(/\\s+/g,' ').trim();
+  if(!clean) return;
+  GAME_HISTORY.unshift({text:clean, time:new Date().toLocaleTimeString('es-PY',{hour:'2-digit',minute:'2-digit'})});
+  if(GAME_HISTORY.length > 80) GAME_HISTORY.length = 80;
+  renderHistory();
+}
+function renderHistory(){
+  const list = $('#history-list');
+  const count = $('#history-count');
+  if(!list) return;
+  if(count) count.textContent = String(GAME_HISTORY.length);
+  list.innerHTML = GAME_HISTORY.length ? GAME_HISTORY.map((item,i) =>
+    '<div class="history-entry"><span class="history-time">'+item.time+'</span><span>'+esc(item.text)+'</span></div>'
+  ).join('') : '<div class="history-empty">Todavía no hay acontecimientos. ¡Que empiece la partida!</div>';
+}
+function toggleHistory(force){
+  const panel = $('#history-panel');
+  if(!panel) return;
+  const open = force === undefined ? panel.classList.contains('hidden') : !!force;
+  panel.classList.toggle('hidden', !open);
+  if(open) renderHistory();
+}
 
 /* Maneja la lista de eventos del motor: toasts, sonido, log.
    En el anfitrión online, cada lista de eventos se graba como un paso
@@ -1139,12 +1170,15 @@ async function handleEvents(ev, quick=false){
                                                      : (e.pi === undefined ? true : Online.isMySeat(e.pi));
     if(e.type === 'cash'){
       const p = Engine.snapshot().players[e.pi];
+      GAME_METRICS.transactions++;
+      if(e.delta >= 0) GAME_METRICS.income += e.delta; else GAME_METRICS.expenses += Math.abs(e.delta);
       if(e.delta > 0) coinBurst(e.pi);
       toast((e.delta >= 0 ? '⬆ ' : '⬇ ') + p.name + ': ' + (e.delta >= 0 ? '+' : '') + money(e.delta) + (e.reason ? ' · ' + e.reason : ''), e.delta >= 0 ? 'good' : 'bad');
       if(e.delta > 0 && e.reason && /bote/i.test(e.reason)) Sfx.bote();   /* Plaza Uruguaya: el bote entero */
       else e.delta >= 0 ? Sfx.gain() : Sfx.loss();
       log('<b>' + p.name + '</b> ' + (e.delta >= 0 ? 'cobra' : 'paga') + ' ' + money(Math.abs(e.delta)) + (e.reason ? ' — ' + e.reason : ''));
     } else if(e.type === 'info'){
+      log(e.own || e.msg || e.wit || 'Movimiento registrado.');
       /* avisos del motor: forma de dueño si la jugada es tuya, de testigo si
          la hizo otro (los mensajes llevan own/wit; msg es el último recurso) */
       toast(e.pi !== undefined && !evMine && (e.own || e.wit) ? (e.wit || e.own) : (e.own || e.msg || e.wit), '');
@@ -1171,6 +1205,7 @@ async function handleEvents(ev, quick=false){
       toast('💳 ' + m + ' −' + money(Math.abs(e.delta)), 'bad');
       Sfx.loss();
     } else if(e.type === 'card'){
+      GAME_METRICS.cards++;
       Sfx.card();
       /* la carta completa la ve SOLO quien la sacó; los demás reciben una
          vista previa (en línea el anfitrión no debe tocar OK por el rival:
@@ -1185,21 +1220,25 @@ async function handleEvents(ev, quick=false){
       }
       log('🎴 ' + e.kind + ' (' + (Engine.snapshot().players[e.pi] || {}).name + '): ' + e.txt);
     } else if(e.type === 'buy'){
+      GAME_METRICS.purchases++;
       const p = Engine.snapshot().players[e.pi];
       toast(p.name + ' compra ' + tileName(e.tile), 'gold');
       Sfx.buy();
       log('<b>' + p.name + '</b> compra <b>' + tileName(e.tile) + '</b> por ' + money(TILES[e.tile].price));
     } else if(e.type === 'build'){
+      GAME_METRICS.builds++;
       const p = Engine.snapshot().players[e.pi];
       const lv = ['', 'casa', 'segunda casa', 'edificio'][e.level] || 'construcción';
       toast(p.name + ' construye ' + lv + ' en ' + tileName(e.tile) + ': renta ' + money(Engine.rentOf(e.tile)), 'gold');
       Sfx.build();
     } else if(e.type === 'trade'){
+      GAME_METRICS.trades++;
       const pa = Engine.snapshot().players[e.a], pb = Engine.snapshot().players[e.b];
       toast('🤝 ' + pa.name + ' y ' + pb.name + ' intercambiaron ' + tileName(e.ta) + ' ↔ ' +
             tileName(e.tb) + ': el banco paga ' + money(TRADE_BONUS) + ' a cada uno.', 'gold');
       Sfx.subastaFin();               /* canje cerrado: la subasta suena acelerada */
     } else if(e.type === 'bankrupt'){
+      GAME_METRICS.bankruptcies++;
       const p = Engine.snapshot().players[e.pi];
       toast('¡' + p.name + ' quiebra! Sus propiedades vuelven al banco.', 'bad');
       Sfx.lose();
@@ -1209,6 +1248,7 @@ async function handleEvents(ev, quick=false){
       toast(p.name + ' fue expulsado por inactividad.', 'bad');
       log('⏳ <b>' + p.name + '</b> fue expulsado por inactividad; propiedades al banco.');
     } else if(e.type === 'jail'){
+      GAME_METRICS.jail++;
       const p = Engine.snapshot().players[e.pi];
       toast(p.name + ' va a Tacumbú.', 'bad');
       Sfx.jail();
@@ -1227,6 +1267,7 @@ async function handleEvents(ev, quick=false){
       const chip = $('#chip-round');
       chip.classList.remove('bump'); void chip.offsetWidth; chip.classList.add('bump');
     } else if(e.type === 'auctionOpen'){
+      log('Se abrió una subasta en la mesa.');
       Sfx.subasta();                  /* martillo de apertura en todas las pantallas */
       /* caer en la casilla de subasta abre el panel del que cayó:
          en el anfitrión manda el motor; los invitados enteran por canal */
