@@ -3,6 +3,7 @@ package com.elbanquero;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Intent;
+import android.graphics.Insets;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Build;
@@ -46,14 +47,27 @@ public class MainActivity extends Activity {
 
         // Mantiene inmóvil el tablero (adjustNothing) y comunica a la web
         // la altura real del teclado para que sólo el panel de chat se eleve.
+        // Además, en Android 15+/16+ el sabor "play" (targetSdk 36) va
+        // obligado a borde a borde: se recorta el WebView a las barras del
+        // sistema para que el tablero quede exactamente donde está hoy.
+        // Con targetSdk 34 (sabor "directo", el APK de siempre) la ventana
+        // nunca queda bajo las barras, los insets son 0 y no cambia nada.
         final View decor = getWindow().getDecorView();
         decor.setOnApplyWindowInsetsListener((view, insets) -> {
-            int imeBottom = 0;
+            int imeBottom = 0, sysBottom = 0;
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 imeBottom = insets.getInsets(WindowInsets.Type.ime()).bottom;
+                final Insets sys = insets.getInsets(WindowInsets.Type.systemBars());
+                sysBottom = sys.bottom;
+                if (webView != null) {
+                    webView.setPadding(sys.left, sys.top, sys.right, sys.bottom);
+                }
             }
             final float density = getResources().getDisplayMetrics().density;
-            final int keyboardHeightDp = Math.round(imeBottom / density);
+            // El teclado tapa también la barra de navegación: al chat le
+            // sirve la parte que invade el área visible del WebView.
+            final int keyboardHeightDp =
+                    Math.round(Math.max(imeBottom - sysBottom, 0) / density);
             if (webView != null) {
                 webView.post(() -> webView.evaluateJavascript(
                         "window.Chat && window.Chat.setKeyboardInset(" + keyboardHeightDp + ")",

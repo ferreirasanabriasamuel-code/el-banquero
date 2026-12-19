@@ -4,7 +4,7 @@ plugins {
 
 android {
     namespace 'com.elbanquero'
-    compileSdk 34
+    compileSdk 36
 
     defaultConfig {
         applicationId "com.elbanquero"
@@ -14,10 +14,29 @@ android {
         versionName "1.0"
     }
 
-    // Firma: se reutiliza el keystore ya comitado de la versión de prueba
-    // (el workflow lo copia de android/keystore/ y lo decodifica acá).
-    // Es una clave auto-firmada de distribución directa; si algún día se
-    // publica en Play Store, se reemplaza por una clave de producción.
+    // Dos sabores del MISMO juego (mismo applicationId, mismos assets):
+    //   · directo — APK de distribución directa: targetSdk 34, el
+    //     comportamiento exactamente vigente en todos los Android (sin
+    //     borde a borde, igual que siempre).
+    //   · play — AAB para Google Play: targetSdk 36, exigido por Play para
+    //     apps nuevas desde el 31/08/2026. En Android 15+/16+ va con borde
+    //     a borde obligatorio; MainActivity recorta el WebView a las barras
+    //     del sistema para que el tablero quede donde está hoy (ver README).
+    flavorDimensions "distribucion"
+    productFlavors {
+        directo {
+            dimension "distribucion"
+        }
+        play {
+            dimension "distribucion"
+            targetSdk 36
+        }
+    }
+
+    // Firma del APK: se reutiliza el keystore ya comitado de la versión de
+    // prueba (el workflow lo copia de android/keystore/ y lo decodifica acá).
+    // Es una clave auto-firmada de distribución directa; NO hay que
+    // cambiarla: los APK nuevos se instalan encima de los anteriores.
     signingConfigs {
         firma {
             storeFile rootProject.file('keystore/prueba.keystore')
@@ -25,12 +44,27 @@ android {
             keyAlias 'elbanquero'
             keyPassword 'elbanquero2026'
         }
+        // Firma del AAB de Play con la upload key, que vive en GitHub
+        // Secrets (nunca en el repo). Sólo se usa con -PplayUploadSigning;
+        // los datos llegan como variables de entorno desde el workflow.
+        playUpload {
+            storeFile rootProject.file(System.getenv('PLAY_KEYSTORE_FILE') ?: 'keystore/upload-play.jks')
+            storePassword System.getenv('PLAY_KEYSTORE_PASSWORD') ?: 'no-configurada'
+            keyAlias System.getenv('PLAY_KEY_ALIAS') ?: 'elbanquero'
+            keyPassword System.getenv('PLAY_KEY_PASSWORD') ?: 'no-configurada'
+        }
     }
 
     buildTypes {
         release {
             minifyEnabled false
             signingConfig signingConfigs.firma
+            // El AAB se firma con la upload key sólo cuando el workflow lo
+            // pide expresamente (-PplayUploadSigning), para que el APK
+            // directo conserve siempre la firma actual.
+            if (project.hasProperty('playUploadSigning')) {
+                signingConfig = signingConfigs.playUpload
+            }
         }
     }
 

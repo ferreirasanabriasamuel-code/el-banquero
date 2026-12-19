@@ -1,4 +1,4 @@
-name: APK · versión definitiva
+name: APK y AAB · versión definitiva
 
 on:
   push:
@@ -35,10 +35,11 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Preparar Gradle 8.9
+      # AGP 8.13 (android-definitiva/build.gradle) pide Gradle 8.13+
+      - name: Preparar Gradle 8.14.3
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: "8.9"
+          gradle-version: "8.14.3"
 
       # Los íconos lanzador y el keystore viven una sola vez, en el proyecto
       # de prueba (android/): se copian acá antes de compilar. Así un ícono
@@ -54,20 +55,66 @@ jobs:
 
       # El juego completo es la raíz del repo: index.html + css/ js/ img/
       # fonts/ sfx/. No se copian README, zips, version-prueba/ ni android/.
-      - name: Empaquetar el juego completo dentro del APK
+      - name: Empaquetar el juego completo dentro de la app
         run: |
           mkdir -p android-definitiva/app/src/main/assets/www
           cp -r css fonts img js sfx index.html android-definitiva/app/src/main/assets/www/
           rm -f android-definitiva/app/src/main/assets/www/sw.js
 
-      - name: Compilar APK firmado
-        run: gradle -p android-definitiva assembleRelease --no-daemon
+      # Sabor "directo": targetSdk 34, la misma clave y el mismo
+      # comportamiento de siempre — el APK se instala encima del anterior.
+      - name: Compilar APK directo firmado
+        run: gradle -p android-definitiva assembleDirectoRelease --no-daemon
 
       - name: Renombrar APK
         run: |
-          cp android-definitiva/app/build/outputs/apk/release/app-release.apk El-Banquero.apk
+          cp android-definitiva/app/build/outputs/apk/directo/release/app-directo-release.apk El-Banquero.apk
           sha256sum El-Banquero.apk
           du -h El-Banquero.apk
+
+      # Sabor "play": targetSdk 36 (Play lo exige para apps nuevas desde el
+      # 31/08/2026). Con los 4 secrets de la upload key configurados el AAB
+      # queda firmado para Play (Play App Signing); si falta alguno, avisa
+      # y firma con la clave del APK actual. Ver android-definitiva/README.md.
+      - name: Compilar AAB para Google Play (.aab)
+        env:
+          PLAY_UPLOAD_KEYSTORE_B64: ${{ secrets.PLAY_UPLOAD_KEYSTORE_B64 }}
+          PLAY_UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.PLAY_UPLOAD_KEYSTORE_PASSWORD }}
+          PLAY_UPLOAD_KEY_ALIAS: ${{ secrets.PLAY_UPLOAD_KEY_ALIAS }}
+          PLAY_UPLOAD_KEY_PASSWORD: ${{ secrets.PLAY_UPLOAD_KEY_PASSWORD }}
+        run: |
+          ARGS=""
+          FIRMA_AAB="clave del APK actual (faltan los secrets de la upload key)"
+          if [ -n "$PLAY_UPLOAD_KEYSTORE_B64" ] && [ -n "$PLAY_UPLOAD_KEYSTORE_PASSWORD" ] && \
+             [ -n "$PLAY_UPLOAD_KEY_ALIAS" ] && [ -n "$PLAY_UPLOAD_KEY_PASSWORD" ]; then
+            printf '%s' "$PLAY_UPLOAD_KEYSTORE_B64" | base64 -d > android-definitiva/keystore/upload-play.jks
+            export PLAY_KEYSTORE_FILE=keystore/upload-play.jks
+            export PLAY_KEYSTORE_PASSWORD="$PLAY_UPLOAD_KEYSTORE_PASSWORD"
+            export PLAY_KEY_ALIAS="$PLAY_UPLOAD_KEY_ALIAS"
+            export PLAY_KEY_PASSWORD="$PLAY_UPLOAD_KEY_PASSWORD"
+            ARGS="-PplayUploadSigning"
+            FIRMA_AAB="upload key de Play (GitHub Secrets)"
+          else
+            echo "::warning::Faltan los secrets de la upload key de Play (PLAY_UPLOAD_KEYSTORE_B64, PLAY_UPLOAD_KEYSTORE_PASSWORD, PLAY_UPLOAD_KEY_ALIAS, PLAY_UPLOAD_KEY_PASSWORD): el AAB se firma con la clave actual del APK. Ver android-definitiva/README.md."
+          fi
+          gradle -p android-definitiva bundlePlayRelease --no-daemon $ARGS
+          {
+            echo "### Resultado"
+            echo "- APK directo: \`El-Banquero.apk\`, firmado con la clave de siempre (targetSdk 34)."
+            echo "- AAB de Play: \`El-Banquero.aab\`, firma: $FIRMA_AAB (targetSdk 36)."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Renombrar AAB
+        run: |
+          cp android-definitiva/app/build/outputs/bundle/playRelease/app-play-release.aab El-Banquero.aab
+          sha256sum El-Banquero.aab
+          du -h El-Banquero.aab
+
+      - name: Subir artefacto del AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: el-banquero-aab
+          path: El-Banquero.aab
 
       - name: Subir artefacto de la corrida
         uses: actions/upload-artifact@v4

@@ -1,0 +1,14 @@
+# Lo que el workflow (o la compilación local) genera sobre la marcha:
+# íconos copiados de android/, keystore decodificado, el juego empaquetado
+# en assets/www/ y los directorios de compilación.
+.gradle/
+build/
+app/build/
+keystore/
+app/src/main/assets/www/
+app/src/main/res/mipmap-anydpi-v26/
+app/src/main/res/mipmap-hdpi/
+app/src/main/res/mipmap-mdpi/
+app/src/main/res/mipmap-xhdpi/
+app/src/main/res/mipmap-xxhdpi/
+app/src/main/res/mipmap-xxxhdpi/
