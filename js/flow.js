@@ -8,12 +8,13 @@
 let modalLocked = false;
 function openModal(html, locked = false){
   modalLocked = locked;
+  $('#modal').classList.remove('restart-confirm');
   $('#modal').innerHTML = html;
   $('#overlay').classList.remove('hidden');
 }
 function closeModal(){
   $('#overlay').classList.add('hidden');
-  $('#modal').classList.remove('rules');
+  $('#modal').classList.remove('rules', 'restart-confirm');
   modalLocked = false;
   if(window.Online) Online.onModalClosed();   /* anfitrión: limpia el modal espejo */
 }
