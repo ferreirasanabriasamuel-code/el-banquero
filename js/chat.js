@@ -66,6 +66,7 @@ window.Chat = (() => {
       if(zone && actionbar) actionbar.insertAdjacentElement('afterend', panel);
       else document.body.appendChild(panel);
     }
+    button.classList.toggle('hidden', !enabled);
     list = panel.querySelector('#chat-messages');
     input = panel.querySelector('#chat-input');
     if(!bound){
@@ -86,8 +87,8 @@ window.Chat = (() => {
   function setEnabled(value){
     if(!panel || !button) init();
     enabled = !!value;
-    button.classList.remove('hidden');
-    button.disabled = !enabled;
+    button.classList.toggle('hidden', !enabled);
+    button.disabled = false;
     button.classList.toggle('chat-unavailable', !enabled);
     button.title = enabled ? 'Chat de la partida' : 'Disponible en partidas online';
     if(!enabled) setOpen(false);
