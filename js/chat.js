@@ -2,7 +2,7 @@
 /* Chat de sala: interfaz independiente del motor de El Banquero. */
 window.Chat = (() => {
   let enabled = false, opened = false, unread = 0;
-  let list, panel, button, input, bound = false;
+  let list, panel, button, input, bound = false, keyboardBound = false;
   const escTime = value => {
     const d = new Date(value || Date.now());
     return d.toLocaleTimeString('es-PY', {hour:'2-digit', minute:'2-digit'});
@@ -13,12 +13,23 @@ window.Chat = (() => {
     button.setAttribute('aria-label', unread ? unread + ' mensajes sin leer' : 'Abrir chat');
     button.classList.toggle('has-unread', unread > 0);
   }
+  function updateKeyboardLayout(){
+    if(!panel || !window.visualViewport) return;
+    const viewport = window.visualViewport;
+    const keyboardHeight = Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop);
+    const typing = document.activeElement === input;
+    const keyboardOpen = enabled && opened && typing && keyboardHeight > 120;
+    panel.classList.toggle('chat-keyboard-open', keyboardOpen);
+    if(keyboardOpen) panel.style.setProperty('--chat-keyboard-offset', Math.round(keyboardHeight) + 'px');
+    else panel.style.removeProperty('--chat-keyboard-offset');
+  }
   function setOpen(value){
     opened = !!value && enabled;
     panel.classList.toggle('hidden', !opened);
+    if(!opened) panel.classList.remove('chat-keyboard-open');
     if(opened){
       unread = 0; renderUnread();
-      requestAnimationFrame(() => { list.scrollTop = list.scrollHeight; });
+      requestAnimationFrame(() => { list.scrollTop = list.scrollHeight; updateKeyboardLayout(); });
     }
   }
   function addMessage(message){
@@ -69,6 +80,16 @@ window.Chat = (() => {
     button.classList.toggle('hidden', !enabled);
     list = panel.querySelector('#chat-messages');
     input = panel.querySelector('#chat-input');
+    if(!keyboardBound){
+      const viewport = window.visualViewport;
+      if(viewport){
+        viewport.addEventListener('resize', updateKeyboardLayout);
+        viewport.addEventListener('scroll', updateKeyboardLayout);
+      }
+      input.addEventListener('focus', () => requestAnimationFrame(updateKeyboardLayout));
+      input.addEventListener('blur', () => setTimeout(updateKeyboardLayout, 100));
+      keyboardBound = true;
+    }
     if(!bound){
     button.addEventListener('click', () => { if(enabled) setOpen(!opened); });
     panel.querySelector('.chat-close').addEventListener('click', () => setOpen(false));
