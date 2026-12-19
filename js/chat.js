@@ -18,7 +18,7 @@ window.Chat = (() => {
     panel.classList.toggle('hidden', !opened);
     if(opened){
       unread = 0; renderUnread();
-      requestAnimationFrame(() => { list.scrollTop = list.scrollHeight; input.focus(); });
+      requestAnimationFrame(() => { list.scrollTop = list.scrollHeight; });
     }
   }
   function addMessage(message){
@@ -61,7 +61,10 @@ window.Chat = (() => {
       panel.id = 'chat-panel'; panel.className = 'chat-panel hidden';
     panel.setAttribute('aria-label','Chat de la partida');
     panel.innerHTML = '<div class="chat-head"><div><b>CHAT DE LA PARTIDA</b><small>Mensajes para todos los jugadores</small></div><button type="button" class="chat-close" aria-label="Cerrar chat">×</button></div><div class="chat-messages" id="chat-messages" aria-live="polite"><div class="chat-empty">Todavía no hay mensajes. ¡Saludá a la mesa!</div></div><form class="chat-compose"><input id="chat-input" maxlength="240" autocomplete="off" placeholder="Escribí un mensaje…" aria-label="Escribí un mensaje"><button type="submit" aria-label="Enviar mensaje">➤</button></form>';
-      document.body.appendChild(panel);
+      const zone = document.querySelector('#screen-game .board-zone');
+      const actionbar = zone && zone.querySelector('.actionbar');
+      if(zone && actionbar) actionbar.insertAdjacentElement('afterend', panel);
+      else document.body.appendChild(panel);
     }
     list = panel.querySelector('#chat-messages');
     input = panel.querySelector('#chat-input');
