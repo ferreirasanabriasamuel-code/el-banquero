@@ -374,12 +374,17 @@ paintSoundBtn();
 $('#btn-restart').onclick = () => {
   if(busy) return;   // no reiniciar en medio de una tirada animándose
   openModal(`
-    <h3>¿Nueva partida?</h3>
-    <div class="mtext">Se descartará la partida actual y volverás a la pantalla de ajustes.</div>
-    <div class="btnrow">
-      <button class="btn warn" id="m-yes">Sí, volver a ajustes</button>
-      <button class="btn alt" id="m-no">Seguir jugando</button>
+    <div class="restart-dialog">
+      <div class="restart-emblem" aria-hidden="true">↺</div>
+      <div class="restart-kicker">EL BANQUERO · NUEVA PARTIDA</div>
+      <h3>¿Volver a ajustes?</h3>
+      <div class="mtext">La partida actual se cerrará y podrás preparar una nueva mesa.</div>
+      <div class="btnrow">
+        <button class="btn warn" id="m-yes">Volver a ajustes</button>
+        <button class="btn alt" id="m-no">Continuar partida</button>
+      </div>
     </div>`);
+  $('#modal').classList.add('restart-confirm');
   $('#m-yes').onclick = () => {
     closeModal();
     stopIdleTimer();
