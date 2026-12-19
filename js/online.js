@@ -27,6 +27,7 @@ window.Online = (() => {
   let pubTimer = null, evHandling = false, silent = false, lagUntil = 0;
   let guestQueue = [], guestBusy = false, shownWinner = false, mirrorOpen = false;
   let gotRoster = false, hostGoneTimer = null;
+  const presenceTimers = new Map();
   /* (la subasta vive en flow.js: SB + mensajes topen/toffer/tcounter/tpass/tdone) */
 
   /* ganchos de interfaz que asigna main.js */
@@ -305,33 +306,50 @@ window.Online = (() => {
       roster.forEach(r => {
         if(r.slot === 0) return;
         const on = present.has(r.cid);
-        if(on && r.off){
-          r.off = false;
-          if(started){
-            toast(r.name + ' volvió a la sala.', 'good');
-            broadcast({t:'note', text:r.name + ' volvió a la sala.', kind:'good'});
+        const pending = presenceTimers.get(r.cid);
+        if(on){
+          if(pending){ clearTimeout(pending); presenceTimers.delete(r.cid); }
+          if(r.off){
+            r.off = false;
+            if(started){
+              toast(r.name + ' volvió a la sala.', 'good');
+              broadcast({t:'note', text:r.name + ' volvió a la sala.', kind:'good'});
+            }
           }
-        } else if(!on && !r.off){
-          r.off = true;
-          if(started){
-            toast(r.name + ' se desconectó.', 'bad');
-            broadcast({t:'note', text:r.name + ' se desconectó.', kind:'bad'});
-          }
+        } else if(!r.off && !pending){
+          /* Presence puede emitir un sync transitorio sin todos los miembros.
+             Confirmamos la ausencia durante 7 s antes de marcar desconexión. */
+          const timer = setTimeout(() => {
+            presenceTimers.delete(r.cid);
+            if(!active || !isHost || !ch) return;
+            const latest = new Set(Object.keys(ch.presenceState()));
+            if(latest.has(r.cid)) return;
+            const current = roster.find(x => x.cid === r.cid);
+            if(!current || current.off) return;
+            if(started){
+              current.off = true;
+              toast(current.name + ' se desconectó.', 'bad');
+              broadcast({t:'note', text:current.name + ' se desconectó.', kind:'bad'});
+            } else {
+              roster = roster.filter(x => x.cid !== r.cid);
+              broadcastRoster();
+            }
+          }, 7000);
+          presenceTimers.set(r.cid, timer);
         }
       });
-      if(!started){
-        const before = roster.length;
-        roster = roster.filter(r => r.slot === 0 || present.has(r.cid));
-        if(roster.length !== before) broadcastRoster();
-      }
     } else {
       const hostOn = Object.keys(st).some(cid => (st[cid][0] || {}).host);
       if(!hostOn){
         if(!hostGoneTimer) hostGoneTimer = setTimeout(() => {
           hostGoneTimer = null;
+          if(!active || isHost || !ch) return;
+          const latest = ch.presenceState();
+          const stillGone = !Object.keys(latest).some(cid => (latest[cid][0] || {}).host);
+          if(!stillGone) return;
           leave();
           if(ui.onClosed) ui.onClosed('El anfitrión se desconectó: la sala se cerró.');
-        }, 6000);
+        }, 10000);
       } else if(hostGoneTimer){ clearTimeout(hostGoneTimer); hostGoneTimer = null; }
     }
   }
@@ -353,6 +371,8 @@ window.Online = (() => {
   function backToLobby(){
     if(!isHost || !active) return;
     started = false; shownWinner = false; rec = []; pendingModal = null;
+    presenceTimers.forEach(timer => clearTimeout(timer));
+    presenceTimers.clear();
     lastPubJson = null;
     heartbeatStop();
     /* el panel flotante de subasta no sobrevive al lobby: si quedaba abierto
@@ -364,6 +384,9 @@ window.Online = (() => {
   }
 
   function leave(){
+    presenceTimers.forEach(timer => clearTimeout(timer));
+    presenceTimers.clear();
+    if(hostGoneTimer){ clearTimeout(hostGoneTimer); hostGoneTimer = null; }
     if(isHost && active && ch) broadcast({t:'closed', reason:'El anfitrión cerró la sala.'});
     heartbeatStop();
     lastPubJson = null;
