@@ -178,3 +178,83 @@ body{
 @media (prefers-reduced-motion:reduce){
   .btn,.iconbtn,.seg button,.tile,.pcard{transition:none!important;}
 }
+
+
+/* CONFIRMACIÓN DE NUEVA PARTIDA · panel editorial a juego con el acabado Atelier */
+.modal.restart-confirm{
+  position:relative;
+  overflow:hidden;
+  padding:0;
+  border:1px solid rgba(184,139,53,.72);
+  border-radius:15px;
+  background:
+    radial-gradient(circle at 50% 0%,rgba(255,255,255,.96),transparent 48%),
+    repeating-linear-gradient(0deg,rgba(32,48,74,.018) 0 1px,transparent 1px 6px),
+    linear-gradient(145deg,#FFFCF4,#EFE6D4);
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.72),inset 0 0 0 4px rgba(184,139,53,.18),0 26px 64px rgba(8,18,34,.46);
+}
+.restart-dialog{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  text-align:center;
+  padding:27px 22px 21px;
+}
+.restart-dialog::before{
+  content:"";
+  position:absolute;
+  inset:9px;
+  border:1px solid rgba(184,139,53,.30);
+  border-radius:9px;
+  pointer-events:none;
+}
+.restart-emblem{
+  display:grid;
+  place-items:center;
+  width:54px;
+  height:54px;
+  margin-bottom:11px;
+  border-radius:50%;
+  color:#F7E8B5;
+  font:30px/1 var(--serif);
+  background:linear-gradient(145deg,#344F75,#172742);
+  border:2px solid rgba(184,139,53,.88);
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.12),0 5px 13px rgba(23,39,66,.22);
+}
+.restart-kicker{
+  color:#9A742D;
+  font-size:9px;
+  font-weight:800;
+  letter-spacing:.2em;
+  margin-bottom:5px;
+}
+.restart-dialog h3{
+  margin:0 0 8px;
+  color:#1B2D49;
+  font-size:23px;
+  line-height:1.2;
+}
+.restart-dialog .mtext{
+  max-width:300px;
+  color:#59657A;
+  font-size:13.5px;
+  line-height:1.55;
+}
+.restart-dialog .btnrow{
+  width:100%;
+  margin-top:19px;
+  gap:9px;
+}
+.restart-dialog .btn{
+  flex:1;
+  min-width:0;
+  padding:11px 12px;
+  font-size:12px;
+  letter-spacing:.025em;
+}
+@media(max-width:420px){
+  .restart-dialog{padding:24px 16px 18px;}
+  .restart-dialog .btnrow{flex-direction:column;}
+  .restart-dialog .btn{width:100%;}
+}
