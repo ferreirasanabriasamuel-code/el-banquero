@@ -5,6 +5,9 @@ import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Build;
+import android.view.View;
+import android.view.WindowInsets;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -40,6 +43,26 @@ public class MainActivity extends Activity {
         webView = new WebView(this);
         webView.setBackgroundColor(0xFF1A2436); // mismo fondo que el juego
         setContentView(webView);
+
+        // Mantiene inmóvil el tablero (adjustNothing) y comunica a la web
+        // la altura real del teclado para que sólo el panel de chat se eleve.
+        final View decor = getWindow().getDecorView();
+        decor.setOnApplyWindowInsetsListener((view, insets) -> {
+            int imeBottom = 0;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                imeBottom = insets.getInsets(WindowInsets.Type.ime()).bottom;
+            }
+            final float density = getResources().getDisplayMetrics().density;
+            final int keyboardHeightDp = Math.round(imeBottom / density);
+            if (webView != null) {
+                webView.post(() -> webView.evaluateJavascript(
+                        "window.Chat && window.Chat.setKeyboardInset(" + keyboardHeightDp + ")",
+                        null
+                ));
+            }
+            return insets;
+        });
+        decor.requestApplyInsets();
 
         WebSettings s = webView.getSettings();
         s.setJavaScriptEnabled(true);
