@@ -2,7 +2,7 @@
 /* Chat de sala: interfaz independiente del motor de El Banquero. */
 window.Chat = (() => {
   let enabled = false, opened = false, unread = 0;
-  let list, panel, button, input, bound = false, keyboardBound = false;
+  let list, panel, button, input, bound = false, keyboardBound = false, nativeKeyboardInset = 0;
   const escTime = value => {
     const d = new Date(value || Date.now());
     return d.toLocaleTimeString('es-PY', {hour:'2-digit', minute:'2-digit'});
@@ -14,14 +14,23 @@ window.Chat = (() => {
     button.classList.toggle('has-unread', unread > 0);
   }
   function updateKeyboardLayout(){
-    if(!panel || !window.visualViewport) return;
+    if(!panel) return;
     const viewport = window.visualViewport;
-    const keyboardHeight = Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop);
+    const viewportHeight = viewport
+      ? Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop)
+      : 0;
+    // En el APK, Android comunica el inset real del teclado porque adjustNothing
+    // mantiene intacto el viewport de la WebView.
+    const keyboardHeight = nativeKeyboardInset || viewportHeight;
     const typing = document.activeElement === input;
-    const keyboardOpen = enabled && opened && typing && keyboardHeight > 120;
+    const keyboardOpen = enabled && opened && typing && keyboardHeight > 80;
     panel.classList.toggle('chat-keyboard-open', keyboardOpen);
     if(keyboardOpen) panel.style.setProperty('--chat-keyboard-offset', Math.round(keyboardHeight) + 'px');
     else panel.style.removeProperty('--chat-keyboard-offset');
+  }
+  function setKeyboardInset(heightDp){
+    nativeKeyboardInset = Math.max(0, Number(heightDp) || 0);
+    updateKeyboardLayout();
   }
   function setOpen(value){
     opened = !!value && enabled;
@@ -118,5 +127,5 @@ window.Chat = (() => {
       list.innerHTML = '<div class="chat-empty">Todavía no hay mensajes. ¡Saludá a la mesa!</div>';
     }
   }
-  return {init, setEnabled, receive:addMessage};
+  return {init, setEnabled, receive:addMessage, setKeyboardInset};
 })();
