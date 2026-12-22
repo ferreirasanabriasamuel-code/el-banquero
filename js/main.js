@@ -279,6 +279,7 @@ function showFinal(){
     ['Dinero recibido', money(GAME_METRICS.income)],
     ['Dinero pagado', money(GAME_METRICS.expenses)],
     ['Propiedades adquiridas', GAME_METRICS.purchases],
+    ['Propiedades vendidas', GAME_METRICS.sales],
     ['Mejoras construidas', GAME_METRICS.builds],
     ['Intercambios cerrados', GAME_METRICS.trades],
     ['Cartas reveladas', GAME_METRICS.cards],

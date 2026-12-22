@@ -27,6 +27,7 @@ window.Online = (() => {
   let pubTimer = null, evHandling = false, silent = false, lagUntil = 0;
   let guestQueue = [], guestBusy = false, shownWinner = false, mirrorOpen = false;
   let gotRoster = false, hostGoneTimer = null;
+  let joinedAt = 0;                     /* cuándo entró este cliente: gracia inicial para juzgar al anfitrión */
   const presenceTimers = new Map();
   const heartbeatSeen = new Map();
   const HEARTBEAT_EVERY = 3000;
@@ -130,6 +131,7 @@ window.Online = (() => {
     if(stj !== 'SUBSCRIBED'){ leave(); throw new Error('No se pudo conectar con el servidor online (¿sin internet?). Probá de nuevo.'); }
     await ch.track({name:myName});
     heartbeatSeen.set(myCid, Date.now());
+    joinedAt = Date.now();
     heartbeatStart();
     /* pide plaza al anfitrión hasta que llegue el roster (con reintentos) */
     for(let k = 0; k < 8 && !gotRoster && active; k++){
@@ -278,6 +280,10 @@ window.Online = (() => {
 
   function onHello(p){
     if(!p || !p.cid) return;
+    /* un hello es prueba de vida, igual que un latido: sin esto, un recién
+       llegado podía caer en 'off' por un parpadeo de Presence antes de que
+       llegara su primer heartbeat (la falsa desconexión de siempre) */
+    if(isHost) heartbeatSeen.set(p.cid, Date.now());
     const known = roster.find(r => r.cid === p.cid);
     if(started){
       /* reingreso tras refrescar la página: misma plaza si nombre y plaza coinciden */
@@ -352,7 +358,13 @@ window.Online = (() => {
       });
     } else {
       const host = roster.find(r => r.slot === 0);
-      if(host && !present.has(host.cid) && now - (heartbeatSeen.get(host.cid) || 0) > HEARTBEAT_TIMEOUT){
+      /* el anfitrión se da por perdido sólo si desaparece de Presence Y
+         llevamos demasiado tiempo sin su latido. Antes del PRIMER latido
+         recibido, la gracia corre desde la propia entrada a la sala: sin
+         ella, un sync incompleto de Presence nada más entrar cerraba la
+         sala al instante. */
+      if(host && !present.has(host.cid)
+         && now - (heartbeatSeen.get(host.cid) || joinedAt) > HEARTBEAT_TIMEOUT){
         leave();
         if(ui.onClosed) ui.onClosed('El anfitrión se desconectó: la sala se cerró.');
       }
@@ -405,7 +417,7 @@ window.Online = (() => {
     try{ if(ch){ ch.untrack(); ch.unsubscribe(); } }catch(e){}
     sb = null; ch = null;
     active = false; isHost = false; started = false; gotRoster = false;
-    roster = []; mySlot = -1; myRejoinSlot = -1;
+    roster = []; mySlot = -1; myRejoinSlot = -1; joinedAt = 0;
     chatLast.clear();
     seq = 0; lastSeq = 0; rec = []; pendingModal = null;
     guestQueue = []; guestBusy = false; shownWinner = false; mirrorOpen = false;
@@ -434,8 +446,9 @@ window.Online = (() => {
     if(pubTimer || !isHost) return;
     pubTimer = setTimeout(() => { pubTimer = null; flushPublish(); }, ms);
   }
-  /* latido: el anfitrión re-publica el estado cada 2 s para curar
-     paquetes 'st' perdidos (un espejo nunca queda congelado) */
+  /* latido: cada 3 s cada cliente anuncia que vive y el anfitrión
+     re-publica el estado para curar paquetes 'st' perdidos (un espejo
+     nunca queda congelado) */
   let hbTimer = null;
   function heartbeatStart(){
     if(hbTimer || !active) return;
@@ -473,7 +486,7 @@ window.Online = (() => {
     publishing = false;
     /* solo se confirma lo que SALIÓ: si el canal lo rechazó (o no hay canal),
        ni lastPubJson ni rec ni seq avanzan — el latido reintenta el mismo
-       paquete en ≤2 s y ningún espejo queda congelado por un paquete perdido */
+       paquete en ≤3 s y ningún espejo queda congelado por un paquete perdido */
     if(res === 'ok' || res === true){
       lastPubJson = j;
       seq = mySeq;
@@ -539,6 +552,14 @@ window.Online = (() => {
        pantalla; al anfitrión solo le llega la mejora a aplicar */
     else if(a.type === 'upgrade' && st.phase === 'roll'){
       const r = Engine.upgrade(Engine.snapshot().curPi, +a.tile);
+      if(r) await handleEvents(r.ev);
+      flushPublish();
+    }
+    /* la venta también es privada: cada jugador vende desde su pantalla;
+       el motor valida que la casilla sea del jugador en turno (nunca una
+       ajena, ni dos veces la misma) y el estado viaja en el paquete */
+    else if(a.type === 'sell' && st.phase === 'roll'){
+      const r = Engine.sell(Engine.snapshot().curPi, +a.tile);
       if(r) await handleEvents(r.ev);
       flushPublish();
     }

@@ -186,6 +186,93 @@ function onBuild(){
   showBuildModal();
 }
 
+/* ---------------- VENDER PROPIEDADES ---------------- */
+/* Panel de venta de tus casillas: cada una devuelve EXACTAMENTE su
+   precio original de compra (no el valor con mejoras ni el de canje).
+   Como construir: en tu turno, antes de tirar. La casilla queda libre
+   para otros compradores; las mejoras construidas se pierden sin
+   reembolso (vuelven al banco, como en una bancarrota). */
+function showSellModal(){
+  busy = true; renderAction(Engine.snapshot());   /* bloquea el resto de botones */
+  const guest = window.Online && Online.active && !Online.isHost;
+  const draw = () => {
+    const st = Engine.snapshot();
+    const p = st.players[st.curPi];
+    /* tus casillas agrupadas por zona (todas, no solo las completas) */
+    const zones = {};
+    p.props.forEach(t => { const g = TILES[t].g; (zones[g] = zones[g] || []).push(t); });
+    const rows = Object.keys(zones).map(g => {
+      const header = `<div class="bgroup" style="--gc:${GROUPS[g].color}">Zona ${GROUPS[g].name} · Billete de ${money(GROUPS[g].den)}</div>`;
+      const items = zones[g].map(t => {
+        const tt = TILES[t];
+        const built = tt.built || 0;
+        return `<div class="brow">
+          <div class="bi">
+            <div class="bn">${tt.name}</div>
+            <div class="bd">Renta ${money(Engine.rentOf(t))}${built ? ' · nivel ' + built + '/3: se pierde al vender' : ''}</div>
+          </div>
+          <button class="btn warn bsell" data-t="${t}">${money(tt.price)}</button>
+        </div>`;
+      }).join('');
+      return header + items;
+    }).join('');
+    openModal(`
+      <h3>Vender propiedades</h3>
+      ${rows ? `<div class="mtext">El banco te paga <b>el precio original de compra</b> de cada casilla y queda libre para otros compradores. Las mejoras construidas se pierden <b>sin reembolso</b>.</div>` : '<div class="mtext">No tenés propiedades para vender todavía.</div>'}
+      ${rows}
+      <div class="rentrows"><div><span>Efectivo de ${p.name}</span><span class="hl">${money(p.cash)}</span></div></div>
+      <div class="btnrow"><button class="btn" id="m-ok">Listo</button></div>`, true);
+    document.querySelectorAll('.bsell').forEach(b => {
+      b.onclick = () => {
+        Sfx.click();
+        const t = +b.dataset.t;
+        const tt = TILES[t];
+        const built = tt.built || 0;
+        /* confirmación: qué casilla, cuánto vuelve y qué se pierde */
+        openModal(`
+          <h3>Vender ${tt.name}</h3>
+          <div class="mtext">El banco te paga el <b>precio original de compra</b>: <b>${money(tt.price)}</b>.
+            La casilla queda libre${built ? ` y sus <b>${built} mejora(s) se pierden sin reembolso</b>` : ''}.</div>
+          <div class="btnrow">
+            <button class="btn alt" id="m-no">Cancelar</button>
+            <button class="btn warn" id="m-yes">Vender por ${money(tt.price)}</button>
+          </div>`, true);
+        $('#m-no').onclick = () => { Sfx.click(); draw(); };
+        $('#m-yes').onclick = async () => {
+          Sfx.click();
+          if(guest){
+            /* invitado: la valida y aplica el anfitrión; el estado llega en
+               el espejo (igual que la mejora) */
+            Online.sendAction({type:'sell', tile:t});
+            Online.sendAction({type:'buildDone'});
+            closeModal(); busy = false; renderAll();
+            toast('Venta pedida: el banco la aplica en un momento.', 'gold');
+            return;
+          }
+          const r = Engine.sell(Engine.snapshot().curPi, t);
+          if(r) await handleEvents(r.ev);
+          draw();                     /* refresca el panel: la vendida desaparece */
+        };
+      };
+    });
+    $('#m-ok').onclick = () => {
+      if(guest){ Online.sendAction({type:'buildDone'}); closeModal(); busy = false; renderAll(); return; }
+      closeModal(); busy = false; renderAll();
+    };
+  };
+  draw();
+}
+function onSell(){
+  if(busy) return;
+  const st = Engine.snapshot();
+  if(window.Online && Online.active){
+    if(!Online.isMySeat(st.curPi)){ toast('No es tu turno: esperá al tuyo.', 'gold'); return; }
+    /* panel privado: se abre en la pantalla de quien vende (como construir) */
+    if(!Online.isHost){ Online.sendAction({type:'build'}); showSellModal(); return; }
+  }
+  showSellModal();
+}
+
 /* ================= TACUMBÚ: fianza o 3 rondas ================= */
 /* Al CAER en la cárcel se abre la decisión: pagar Gs. 300.000 y tirar el
    dado normalmente, o no pagar y perder 3 rondas sin tirar. En línea el
@@ -256,6 +343,7 @@ let SB = null;      /* {pa, ta, offers:{pb->tb}, passed, confirm, deadline, hand
 let sbTick = null;  /* intervalo de la cuenta regresiva */
 
 /* ---- helpers del motor auxiliares ---- */
+/* rivales del iniciador pa que aún pueden competir: vivos y con casillas */
 function sbRivals(st, pa){
   return st.order.filter(i => i !== pa && st.players[i].alive && st.players[i].props.length);
 }
@@ -429,16 +517,20 @@ function subastaRecvDelOffer(pb){
   sbCheckAutoClose();
 }
 
-/* ¿ya pasaron o rechazaron TODOS los rivales con casillas? */
+/* ¿ya pasaron o rechazaron TODOS los rivales que pueden competir? */
 function sbAllPassed(){
   const sb = SB; if(!sb) return false;
-  const st = Engine.snapshot();
-  const rivals = st.order.filter(i => i !== sb.pa && st.players[i].alive && st.players[i].props.length);
+  const rivals = sbRivals(Engine.snapshot(), sb.pa);
   if(!rivals.length) return true;
   return rivals.every(i => sb.passed && sb.passed[i]);
 }
 
-/* si el iniciador ya ofreció y nadie quiere canjear: cierre automático */
+/* si el iniciador ya ofreció y nadie puede (o quiere) canjear: cierre
+   automático. Se llama tras CADA cambio de la subasta: pasar, rechazar
+   una confirmación y también cuando el iniciador por fin ofrece su
+   casilla con todos los rivales ya pasados (antes ese caso quedaba
+   esperando a que el iniciador cancelara: el panel decía "esperando
+   contraofertas" que ya no podían llegar). */
 function sbCheckAutoClose(){
   const sb = SB;
   if(!sb || sb.confirm) return;
@@ -578,12 +670,11 @@ function myPi(){
 /* presencial: avanza la cadena de manos tras cada paso */
 function sbHandNext(){
   const sb = SB; if(!sb || !sb.hand) return;
-  const st = Engine.snapshot();
-  const rivals = st.order.filter(i => i !== sb.pa && st.players[i].alive && st.players[i].props.length);
+  const rivals = sbRivals(Engine.snapshot(), sb.pa);
   const h = sb.hand;
   if(h.stage === 'offer'){
     if(sb.ta === null || sb.ta === undefined){ h.stage = 'offer'; return; }  /* sin casilla: sigue él */
-    if(!rivals.length){ h.stage = 'decide'; return; }
+    if(!rivals.length){ h.stage = 'decide'; sbCheckAutoClose(); return; }    /* nadie puede competir: cierre, no esperar una decisión vacía */
     h.stage = 'counter'; h.idx = 0; h.pb = rivals[0];
   } else if(h.stage === 'counter'){
     const passed = sb.passed || {};
@@ -606,7 +697,10 @@ function sbSelectTile(t){
     if(sb.ta !== null && sb.ta !== undefined) return;
     if(!st.players[sb.pa].props.includes(t)) return;
     sb.ta = t; sb.open = false; sbBlink([t]);
-    if(sb.online) Online.subastaOfferTa(t);
+    /* el iniciador ofreció tarde (todos ya pasaron): puede tocar el cierre
+       automático, tanto si es anfitrión (resuelve acá) como invitado
+       (lo resuelve el anfitrión al llegar su 'toffer') */
+    if(sb.online){ Online.subastaOfferTa(t); sbCheckAutoClose(); }
     else if(sb.hand) sbHandNext();
   } else {
     const p = st.players[me];
@@ -810,8 +904,10 @@ function subastaRecvOpen(id, pa){
     if(left <= 0) subastaCancel(true);
   }, 1000);
 }
-/* llega la casilla ofrecida por el iniciador */
-function subastaRecvOffer(ta){ if(!SB) return; SB.ta = ta; drawSubasta(); }
+/* llega la casilla ofrecida por el iniciador. Si todos los rivales ya
+   pasaron antes de esta oferta, la subasta se cierra sola: en el
+   anfitrión esto dispara la resolución real (tdone + tradeClose). */
+function subastaRecvOffer(ta){ if(!SB) return; SB.ta = ta; drawSubasta(); sbCheckAutoClose(); }
 /* llega la contraoferta tb del jugador pb */
 function subastaRecvCounter(pb, tb){ if(!SB) return; SB.offers[pb] = tb; drawSubasta(); }
 /* llega que pb pasó (sin contraoferta) */
@@ -850,7 +946,8 @@ function showRules(){
         <b>Tacumbú</b>. Al pasar por la salida cobrás <b>${money(SALARY)}</b>.</div>
       <div class="rulecard"><span class="rt">Propiedades</span>Caí en una libre: comprá o quedará libre.
         Propiedad ajena: pagás renta, <b>doble</b> si el dueño tiene la zona completa. Cada zona lleva el
-        color de un billete (Gs. 2.000 a Gs. 100.000).</div>
+        color de un billete (Gs. 2.000 a Gs. 100.000). En tu turno, antes de tirar, podés <b>vender al
+        banco</b> tus casillas por su <b>precio original de compra</b> (las mejoras se pierden).</div>
       <div class="rulecard"><span class="rt">Construcciones</span>Con <b>zona completa</b> construís antes
         de tirar: el coste de mejora es <b>+15%</b> para nivel 1, <b>+20%</b> para nivel 2 y <b>+35%</b> para nivel 3 —
         <b>casa</b> ×4, <b>2.ª casa</b> ×6, <b>edificio</b> ×10 la renta. Cuentan en tu patrimonio.</div>

@@ -1086,6 +1086,8 @@ function renderAction(st){
     /* con una zona completa puedes construir antes de tirar; onBuild abre
        el panel en la pantalla de quien construye (anfitrión o invitado) */
     if(canBuildAny(st)) mk('CONSTRUIR', 'alt', onBuild);
+    /* vender es tu otra gestión privada de casillas antes de tirar */
+    if(p.props.length) mk('VENDER', 'alt', onSell);
   } else if(st.phase === 'end'){
     /* fin de turno automático: solo se informa, sin botón */
     status.textContent = p.name + ' terminó su jugada: el turno pasa solo.';
@@ -1125,7 +1127,7 @@ function toast(msg, cls=''){
    El anfitrión y los invitados mantienen su propio historial al reproducir
    la misma secuencia de eventos. El registro no participa en la lógica. */
 const GAME_HISTORY = [];
-const GAME_METRICS = {transactions:0, income:0, expenses:0, purchases:0, builds:0, trades:0, cards:0, jail:0, bankruptcies:0};
+const GAME_METRICS = {transactions:0, income:0, expenses:0, purchases:0, sales:0, builds:0, trades:0, cards:0, jail:0, bankruptcies:0};
 function historyReset(){
   GAME_HISTORY.length = 0;
   Object.keys(GAME_METRICS).forEach(k => GAME_METRICS[k] = 0);
@@ -1229,6 +1231,13 @@ async function handleEvents(ev, quick=false){
       toast(p.name + ' compra ' + tileName(e.tile), 'gold');
       Sfx.buy();
       log('<b>' + p.name + '</b> compra <b>' + tileName(e.tile) + '</b> por ' + money(TILES[e.tile].price));
+    } else if(e.type === 'sell'){
+      GAME_METRICS.sales++;
+      const p = Engine.snapshot().players[e.pi];
+      toast(p.name + ' vende ' + tileName(e.tile) + ' al banco: recupera ' + money(e.amount) + '.', 'gold');
+      log('<b>' + p.name + '</b> vende <b>' + tileName(e.tile) + '</b>: recupera ' + money(e.amount)
+        + (e.builtLost ? ' (pierde ' + e.builtLost + ' mejora(s) sin reembolso)' : '') + '.');
+      Sfx.gain();
     } else if(e.type === 'build'){
       GAME_METRICS.builds++;
       const p = Engine.snapshot().players[e.pi];

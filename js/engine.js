@@ -449,6 +449,30 @@ const Engine = (() => {
     return {ev};
   }
 
+  /* Vender una casilla propia al banco: se recupera EXACTAMENTE el precio
+     original de compra (el precio de la casilla, no su valor con mejoras,
+     ni su precio de negociación en una subasta). La casilla vuelve a
+     quedar libre y sin construcciones (las mejoras se pierden sin
+     reembolso, como cuando una bancarrota las devuelve al banco) y puede
+     comprarla otro jugador. Como construir: solo en el turno propio y
+     antes de tirar (fase 'roll'). El patrimonio no cambia (la casilla
+     vale su precio) salvo por las mejoras perdidas: no hay chequeo de
+     victoria aquí. */
+  function sell(pi, i){
+    if(!S || S.phase !== 'roll') return null;
+    if(pi !== curPi()) return null;
+    const t = TILES[i], p = S.players[pi];
+    if(!t || t.t !== 'prop' || t.owner !== pi) return null;   /* solo casillas propias */
+    const ev = [];
+    const builtLost = t.built || 0;
+    t.owner = null;
+    t.built = 0;
+    p.props = p.props.filter(x => x !== i);
+    p.cash += t.price;
+    ev.push({type:'sell', pi, tile:i, amount:t.price, builtLost});
+    return {ev};
+  }
+
   /* Pagar la fianza de Tacumbú: sales al momento y tu turno sigue
      con una tirada normal (con sus extras por 6/dobles). */
   function jailPay(){
@@ -596,6 +620,6 @@ const Engine = (() => {
      el motor solo lo expone para leer (render, patrimonio, ranking). */
   function setMirror(st){ S = st; return st; }
 
-  return {newGame, rollDice, resolveLanding, buy, decline, jailPay, jailStay, auctionAward, endTurn, expel, ranking, snapshot, setMirror,
+  return {newGame, rollDice, resolveLanding, buy, decline, sell, jailPay, jailStay, auctionAward, endTurn, expel, ranking, snapshot, setMirror,
     netWorth, rentOf, fullSet, upgrade, upgradeCost, builtMult:BUILT_MULT, tradeProps, tradeClose, state:() => S};
 })();
