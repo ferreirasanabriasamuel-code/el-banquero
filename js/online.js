@@ -28,6 +28,9 @@ window.Online = (() => {
   let guestQueue = [], guestBusy = false, shownWinner = false, mirrorOpen = false;
   let gotRoster = false, hostGoneTimer = null;
   const presenceTimers = new Map();
+  const heartbeatSeen = new Map();
+  const HEARTBEAT_EVERY = 3000;
+  const HEARTBEAT_TIMEOUT = 18000;
   /* (la subasta vive en flow.js: SB + mensajes topen/toffer/tcounter/tpass/tdone) */
 
   /* ganchos de interfaz que asigna main.js */
@@ -94,6 +97,8 @@ window.Online = (() => {
       const stc = await subscribe();
       if(stc !== 'SUBSCRIBED') throw new Error('No se pudo conectar con el servidor online (¿sin internet?). Probá de nuevo.');
       await ch.track({name, host:true});
+      heartbeatSeen.set(myCid, Date.now());
+      heartbeatStart();
       await new Promise(r => setTimeout(r, 900));
       const st = ch.presenceState();
       const others = Object.keys(st).filter(cid => cid !== myCid && (st[cid][0] || {}).host);
@@ -124,6 +129,8 @@ window.Online = (() => {
     const stj = await subscribe();
     if(stj !== 'SUBSCRIBED'){ leave(); throw new Error('No se pudo conectar con el servidor online (¿sin internet?). Probá de nuevo.'); }
     await ch.track({name:myName});
+    heartbeatSeen.set(myCid, Date.now());
+    heartbeatStart();
     /* pide plaza al anfitrión hasta que llegue el roster (con reintentos) */
     for(let k = 0; k < 8 && !gotRoster && active; k++){
       broadcast({t:'hello', cid:myCid, name:myName, rejoin:myRejoinSlot});
@@ -177,6 +184,7 @@ window.Online = (() => {
   /* ---------------- mensajes entrantes ---------------- */
   function handleMsg(p){
     if(!p || !p.t) return;
+    if(p.t === 'hb'){ onHeartbeat(p); return; }
     if(p.t === 'chat' || p.t === 'chatmsg'){ receiveChat(p); return; }
     if(isHost){
       if(p.t === 'hello') onHello(p);
@@ -298,60 +306,64 @@ window.Online = (() => {
   }
 
   /* ---------------- presencia y desconexiones ---------------- */
-  function onPresence(){
+  function onHeartbeat(p){
+    if(!active || !p || !p.cid) return;
+    const now = Date.now();
+    if(isHost){
+      const seat = roster.find(r => r.cid === p.cid && r.slot === p.slot);
+      if(!seat || seat.slot === 0) return;
+      heartbeatSeen.set(p.cid, now);
+      if(seat.off){
+        seat.off = false;
+        toast(seat.name + ' volvió a la sala.', 'good');
+        broadcast({t:'note', text:seat.name + ' volvió a la sala.', kind:'good'});
+        broadcastRoster();
+      }
+    } else {
+      const host = roster.find(r => r.slot === 0);
+      if(host && host.cid === p.cid && p.host){
+        heartbeatSeen.set(p.cid, now);
+        if(hostGoneTimer){ clearTimeout(hostGoneTimer); hostGoneTimer = null; }
+      }
+    }
+  }
+
+  function checkLiveness(){
     if(!active || !ch) return;
-    const st = ch.presenceState();
-    const present = new Set(Object.keys(st));
+    const now = Date.now();
+    const present = new Set(Object.keys(ch.presenceState()));
     if(isHost){
       roster.forEach(r => {
-        if(r.slot === 0) return;
-        const on = present.has(r.cid);
-        const pending = presenceTimers.get(r.cid);
-        if(on){
-          if(pending){ clearTimeout(pending); presenceTimers.delete(r.cid); }
-          if(r.off){
-            r.off = false;
-            if(started){
-              toast(r.name + ' volvió a la sala.', 'good');
-              broadcast({t:'note', text:r.name + ' volvió a la sala.', kind:'good'});
-            }
+        if(r.slot === 0 || r.off) return;
+        const seen = heartbeatSeen.get(r.cid) || 0;
+        /* No declaramos desconexión por un sync incompleto: exigimos que
+           falten simultáneamente Presence y varios latidos consecutivos. */
+        if(!present.has(r.cid) && now - seen > HEARTBEAT_TIMEOUT){
+          r.off = true;
+          presenceTimers.delete(r.cid);
+          if(started){
+            toast(r.name + ' se desconectó.', 'bad');
+            broadcast({t:'note', text:r.name + ' se desconectó.', kind:'bad'});
+          } else {
+            roster = roster.filter(x => x.cid !== r.cid);
+            broadcastRoster();
           }
-        } else if(!r.off && !pending){
-          /* Presence puede emitir un sync transitorio sin todos los miembros.
-             Confirmamos la ausencia durante 7 s antes de marcar desconexión. */
-          const timer = setTimeout(() => {
-            presenceTimers.delete(r.cid);
-            if(!active || !isHost || !ch) return;
-            const latest = new Set(Object.keys(ch.presenceState()));
-            if(latest.has(r.cid)) return;
-            const current = roster.find(x => x.cid === r.cid);
-            if(!current || current.off) return;
-            if(started){
-              current.off = true;
-              toast(current.name + ' se desconectó.', 'bad');
-              broadcast({t:'note', text:current.name + ' se desconectó.', kind:'bad'});
-            } else {
-              roster = roster.filter(x => x.cid !== r.cid);
-              broadcastRoster();
-            }
-          }, 7000);
-          presenceTimers.set(r.cid, timer);
         }
       });
     } else {
-      const hostOn = Object.keys(st).some(cid => (st[cid][0] || {}).host);
-      if(!hostOn){
-        if(!hostGoneTimer) hostGoneTimer = setTimeout(() => {
-          hostGoneTimer = null;
-          if(!active || isHost || !ch) return;
-          const latest = ch.presenceState();
-          const stillGone = !Object.keys(latest).some(cid => (latest[cid][0] || {}).host);
-          if(!stillGone) return;
-          leave();
-          if(ui.onClosed) ui.onClosed('El anfitrión se desconectó: la sala se cerró.');
-        }, 10000);
-      } else if(hostGoneTimer){ clearTimeout(hostGoneTimer); hostGoneTimer = null; }
+      const host = roster.find(r => r.slot === 0);
+      if(host && !present.has(host.cid) && now - (heartbeatSeen.get(host.cid) || 0) > HEARTBEAT_TIMEOUT){
+        leave();
+        if(ui.onClosed) ui.onClosed('El anfitrión se desconectó: la sala se cerró.');
+      }
     }
+  }
+
+  function onPresence(){
+    if(!active || !ch) return;
+    /* Presence sigue siendo una señal útil, pero no decide sola:
+       checkLiveness exige además que los latidos estén ausentes. */
+    checkLiveness();
   }
 
   /* ---------------- arranque y fin de partida ---------------- */
@@ -374,7 +386,6 @@ window.Online = (() => {
     presenceTimers.forEach(timer => clearTimeout(timer));
     presenceTimers.clear();
     lastPubJson = null;
-    heartbeatStop();
     /* el panel flotante de subasta no sobrevive al lobby: si quedaba abierto
        con su reloj de 90 s, mutaba el motor viejo y toasteaba sobre la sala */
     if(typeof subastaClose === 'function') subastaClose();
@@ -386,6 +397,7 @@ window.Online = (() => {
   function leave(){
     presenceTimers.forEach(timer => clearTimeout(timer));
     presenceTimers.clear();
+    heartbeatSeen.clear();
     if(hostGoneTimer){ clearTimeout(hostGoneTimer); hostGoneTimer = null; }
     if(isHost && active && ch) broadcast({t:'closed', reason:'El anfitrión cerró la sala.'});
     heartbeatStop();
@@ -426,8 +438,13 @@ window.Online = (() => {
      paquetes 'st' perdidos (un espejo nunca queda congelado) */
   let hbTimer = null;
   function heartbeatStart(){
-    if(hbTimer || !isHost) return;
-    hbTimer = setInterval(() => { if(isHost && active && started) flushPublish(); }, 2000);
+    if(hbTimer || !active) return;
+    hbTimer = setInterval(() => {
+      if(!active || !ch) return;
+      broadcast({t:'hb', cid:myCid, slot:mySlot, host:isHost});
+      checkLiveness();
+      if(isHost && started) flushPublish();
+    }, HEARTBEAT_EVERY);
   }
   function heartbeatStop(){ if(hbTimer){ clearInterval(hbTimer); hbTimer = null; } }
   function noteModal(m){
