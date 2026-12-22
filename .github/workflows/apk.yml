@@ -41,6 +41,15 @@ jobs:
         with:
           gradle-version: "8.14.3"
 
+      # Por si la imagen del runner no trae la plataforma 36 (compileSdk 36):
+      # sdkmanager la instala si falta y no hace nada si ya está. Evita el
+      # fallo "Failed to find platform android-36" en imágenes atrasadas.
+      - name: Asegurar plataforma 36 y build-tools del SDK
+        run: |
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKM" --licenses >/dev/null 2>&1 || true
+          "$SDKM" "platforms;android-36" "build-tools;36.0.0" >/dev/null
+
       # Los íconos lanzador y el keystore viven una sola vez, en el proyecto
       # de prueba (android/): se copian acá antes de compilar. Así un ícono
       # nuevo se actualiza en ambas apps sin duplicar binarios en el repo.
