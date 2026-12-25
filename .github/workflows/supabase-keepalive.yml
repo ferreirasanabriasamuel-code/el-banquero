@@ -1,0 +1,36 @@
+name: Supabase Keep Alive
+
+on:
+  schedule:
+    # Real read-only database request every 6 hours.
+    - cron: "23 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: supabase-keepalive
+  cancel-in-progress: true
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ping Supabase database (read-only)
+        env:
+          SUPABASE_URL: https://dimbdiqfhzshumztziyb.supabase.co
+          SUPABASE_PUBLISHABLE_KEY: sb_publishable_APuflAGd7CXQEgFUut5E5g_E6Gtp94L
+        run: |
+          set -euo pipefail
+
+          response="$(curl --fail --silent --show-error \
+            --retry 3 --retry-all-errors --retry-delay 10 \
+            "$SUPABASE_URL/rest/v1/keepalive?id=eq.1&select=id" \
+            -H "apikey: $SUPABASE_PUBLISHABLE_KEY" \
+            -H "Authorization: Bearer $SUPABASE_PUBLISHABLE_KEY" \
+            -H "Accept: application/json")"
+
+          echo "$response" | jq -e 'type == "array" and length == 1 and .[0].id == 1' >/dev/null
+          echo "Supabase respondió correctamente: consulta de solo lectura completada."
